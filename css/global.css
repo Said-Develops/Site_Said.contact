@@ -862,7 +862,7 @@ footer .socials a:hover {
 }
 
 .contact-form {
-  width: 100%;
+  width: 90%;
   max-width: none;
   margin: 0 auto;
   padding: 30px;
@@ -901,7 +901,7 @@ footer .socials a:hover {
 
 .contact-form__textarea {
   resize: vertical;
-  min-height: 100px;
+  min-height: 80px;
 }
 
 .contact-form__submit {
