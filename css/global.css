@@ -133,6 +133,11 @@ ul {
   margin: 10px;
 }
 
+#aspnet {
+  margin-top: 12px;
+}
+
+
 @media screen and (min-width: 750px) {
   .container {
     max-width: 1200px;
@@ -154,6 +159,7 @@ section {
 .section-title {
   margin-top: 0;
   font-size: 3.8rem;
+  text-align: center;
 }
 
 .section-header {
@@ -193,6 +199,8 @@ section {
 .header a:hover {
   color: #2b2c30;
 }
+
+
 
 .header .right {
   display: flex;
