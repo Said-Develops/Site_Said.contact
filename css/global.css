@@ -424,7 +424,7 @@ section {
 }
 
 #grande_img {
-  width: 80%;
+  width: 77%;
   border-radius: 10%;
   padding: 0%;
   border-radius: 40px; /* Coins arrondis */
@@ -436,7 +436,7 @@ section {
 }
 
 #grande_img:hover {
-  transform: scale(1.1); /* Légère mise en avant */
+  transform: scale(1.07); /* Légère mise en avant */
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 8px 15px rgba(0, 0, 0, 0.4),
     0 -4px 6px rgba(255, 255, 255, 0.5) inset;
 }
