@@ -70,7 +70,6 @@ img {
   height: auto;
 }
 
-
 nav a {
   text-decoration: none;
   background-image: linear-gradient(#333, #333);
@@ -164,7 +163,6 @@ ul {
   margin-top: 12px;
 }
 
-
 @media screen and (min-width: 750px) {
   .container {
     max-width: 1200px;
@@ -226,8 +224,6 @@ section {
 .header a:hover {
   color: #2b2c30;
 }
-
-
 
 .header .right {
   display: flex;
@@ -431,7 +427,18 @@ section {
   width: 80%;
   border-radius: 10%;
   padding: 0%;
-  border: solid #000b50 1px;
+  border-radius: 40px; /* Coins arrondis */
+  overflow: hidden; /* Pour que l'image reste dans les bords */
+  background-color: #fff; /* Couleur de fond (blanc) */
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4), 0 5px 10px rgba(0, 0, 0, 0.3),
+    0 -3px 5px rgba(255, 255, 255, 0.4) inset;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+#grande_img:hover {
+  transform: scale(1.1); /* Légère mise en avant */
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 8px 15px rgba(0, 0, 0, 0.4),
+    0 -4px 6px rgba(255, 255, 255, 0.5) inset;
 }
 
 @media screen and (max-width: 749px) {
@@ -569,7 +576,6 @@ section {
 
 .portfolio {
   background: #f5f5f5;
-  
 }
 
 .portfolio .grid__item {
