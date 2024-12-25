@@ -160,7 +160,8 @@ ul {
 }
 
 #aspnet {
-  margin-top: 12px;
+  width: 140px;
+  padding-top: 20px;
 }
 
 @media screen and (min-width: 750px) {
@@ -435,10 +436,11 @@ section {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-#grande_img:hover {
-  transform: scale(1.07); /* Légère mise en avant */
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 8px 15px rgba(0, 0, 0, 0.4),
-    0 -4px 6px rgba(255, 255, 255, 0.5) inset;
+.spe_logo:hover {
+    transform: scale(1.6) rotate(4deg); /* Zoom et légère rotation */
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Ombre plus marquée */
+  border-radius: 20%;
+
 }
 
 @media screen and (max-width: 749px) {
@@ -571,7 +573,7 @@ section {
 
 .paragraphe_manager {
   width: 650px;
-  padding: 2em;
+  padding: 3em;
 }
 
 .portfolio {
