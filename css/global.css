@@ -70,6 +70,7 @@ img {
   height: auto;
 }
 
+
 nav a {
   text-decoration: none;
   background-image: linear-gradient(#333, #333);
@@ -751,9 +752,8 @@ section {
 }
 
 .card:hover{
-  transform: scale(1.1) rotate(1deg); /* Zoom et légère rotation */
+  transform: scale(1.085); /* Zoom et légère rotation */
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Ombre plus marquée */
-  z-index: 1;
 }
 
 
