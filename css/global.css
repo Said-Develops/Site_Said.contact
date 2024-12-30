@@ -605,10 +605,18 @@ section {
 .portfolio .grid__item {
   max-width: 100%;
   margin-bottom: 0;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease;
 }
 
 .portfolio .grid__item.hide {
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  height: 0;
+  width: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .portfolio-filters .grid__item {
@@ -623,12 +631,14 @@ section {
   flex: 1;
   justify-content: center;
   padding: 1rem;
+  transition: all 0.3s ease;
 }
 
 .portfolio-filters a.active {
   color: #fff;
   background: #2b2c30;
 }
+
 
 .modal {
   visibility: hidden;
