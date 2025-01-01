@@ -173,14 +173,7 @@ ul {
   padding-top: 20px;
 }
 
-.spe_logo:hover {
-  animation: shake-intense 0.4s infinite;
-  background-color: #fff; /* Couleur de fond (blanc) */
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4), 0 5px 10px rgba(0, 0, 0, 0.3),
-    0 -3px 5px rgba(255, 255, 255, 0.4) inset;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border-radius: 25px;
-}
+
 
 @keyframes shakeChaos {
   0% {
@@ -507,7 +500,6 @@ section {
     0 -3px 5px rgba(255, 255, 255, 0.4) inset;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-
 
 /* .spe_logo:hover {
     transform: scale(1.6) rotate(4deg); 
