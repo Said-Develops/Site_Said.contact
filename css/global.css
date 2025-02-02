@@ -596,12 +596,7 @@ section {
 }
 
 .portfolio .grid__item.hide {
-  opacity: 0;
-  visibility: hidden;
-  height: 0;
-  width: 0;
-  margin: 0;
-  padding: 0;
+  display: none;
 }
 
 .portfolio-filters .grid__item {
