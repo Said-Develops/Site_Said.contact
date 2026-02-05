@@ -7,22 +7,28 @@ import cvPdf from '../../assets/Cv_Said_Kraimbah.pdf'
 function Parcours() {
   const experiences = [
     {
-      period: '2025 - Présent',
+      period: 'Septembre 2025 - Aujourd\'hui',
       title: 'Développeur Full Stack',
       company: 'Technology Partner, Luxembourg',
       desc: 'C#, .NET, TypeScript, React. Domain Driven Design.'
     },
     {
-      period: '2025',
+      period: 'Fevrier 2025 - Juin 2025',
       title: 'Stage Développeur',
       company: 'Cegid, Boulogne-Billancourt',
       desc: 'C#, .NET. Développement d\'applications métier.'
+    },
+    {
+      period: 'Septembre 2023 - Juillet 2024',
+      title: 'Adjoint Manager de Rayon',
+      company: 'Grand Frais, Evreux',
+      desc: 'Management d\'équipe, gestion des stocks, relation fournisseurs.' 
     },
   ]
 
   const formations = [
     {
-      period: '2024 - 2026',
+      period: '2025 - 2027',
       title: 'Master Développement Ingénierie Informatique',
       school: 'Metz Numeric School',
       desc: 'Architecture Microservices, Deep Learning, Cloud.'
@@ -32,6 +38,12 @@ function Parcours() {
       title: 'Bac+3 Concepteur Développeur d\'Applications',
       school: 'Metz Numeric School',
       desc: 'Développement logiciel, bases de données, méthodologies agiles.'
+    },
+    {
+      period: '2019 - 2022',
+      title: 'Licence Management et Marketing Digital',
+      school: 'Université de Rouen',
+      desc: 'Management d\'équipe, pilotage de projets, gestion budgétaire.'
     },
   ]
 
