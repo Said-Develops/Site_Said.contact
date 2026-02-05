@@ -6,6 +6,13 @@ import { motion } from 'framer-motion'
 import FadeIn, { StaggerContainer, StaggerItem } from '../ui/FadeIn'
 import AnimatedBlob from '../ui/AnimatedBlob'
 
+// Import des logos
+import csharpLogo from '../../assets/c--4.svg'
+import dotnetLogo from '../../assets/dotnet-tile.svg'
+import reactLogo from '../../assets/react.svg'
+import jsLogo from '../../assets/javascript-logo.svg'
+import mysqlLogo from '../../assets/mysql-logo.svg'
+
 function Skills() {
   const softSkills = [
     { name: 'Pédagogie', desc: 'Expliquer simplement les concepts complexes' },
@@ -15,7 +22,13 @@ function Skills() {
     { name: 'Curiosité', desc: 'Veille technologique et apprentissage continu' },
   ]
 
-  const technologies = ['C#', '.NET', 'JavaScript', 'TypeScript', 'React', 'SQL']
+  const technologies = [
+    { name: 'C#', logo: csharpLogo },
+    { name: '.NET', logo: dotnetLogo },
+    { name: 'JavaScript', logo: jsLogo },
+    { name: 'React', logo: reactLogo },
+    { name: 'SQL', logo: mysqlLogo },
+  ]
 
   return (
     <section id="skills" className="relative">
@@ -65,23 +78,28 @@ function Skills() {
             </StaggerContainer>
           </FadeIn>
 
-          {/* Technologies avec animation en cascade */}
+          {/* Technologies en grille avec logos */}
           <FadeIn direction="right" delay={0.2}>
             <h3 className="section-subtitle">
               Technologies
             </h3>
-            <StaggerContainer staggerDelay={0.08} className="space-y-4">
+            <StaggerContainer staggerDelay={0.05} className="grid grid-cols-3 gap-4">
               {technologies.map((tech, index) => (
                 <StaggerItem key={index}>
                   <motion.div
-                    className="skill-item"
+                    className="tech-card group"
                     whileHover={{
-                      x: 8,
-                      backgroundColor: 'var(--bg-tertiary)',
-                      transition: { duration: 0.2 }
+                      y: -8,
+                      transition: { duration: 0.3, ease: "easeOut" }
                     }}
                   >
-                    <h4 className="skill-title text-lg">{tech}</h4>
+                    <div className="tech-card-glow" />
+                    <img
+                      src={tech.logo}
+                      alt={tech.name}
+                      className="w-16 h-16 object-contain mb-4 relative z-10 transition-transform duration-300 group-hover:scale-110"
+                    />
+                    <h4 className="skill-title text-center font-semibold relative z-10">{tech.name}</h4>
                   </motion.div>
                 </StaggerItem>
               ))}
