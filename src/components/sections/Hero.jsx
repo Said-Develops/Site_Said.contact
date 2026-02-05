@@ -55,7 +55,7 @@ function Hero() {
   }
 
   return (
-    <section className="min-h-[90vh] flex items-center relative overflow-hidden">
+    <section className="min-h-[90vh] flex items-center relative">
       {/* Blobs décoratifs avec mouvement fluide */}
       <AnimatedBlob
         color="blue"

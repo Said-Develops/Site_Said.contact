@@ -38,8 +38,8 @@ function AnimatedBlob({
         ...position,
         // Forcer l'arrière-plan
         zIndex: -10,
-        opacity: 0.4,
-        filter: 'blur(80px)',
+        opacity: 0.5,
+        filter: 'blur(70px)', // Équilibre entre visibilité et performance
         // FIX iOS : forcer le rendu GPU pour éviter les trainées
         WebkitBackfaceVisibility: 'hidden',
         backfaceVisibility: 'hidden',
@@ -49,12 +49,13 @@ function AnimatedBlob({
         transform: 'translateZ(0)',
       }}
       animate={{
-        x: [0, 300, -240, 360, -180, 120, 0],
-        y: [0, -240, 180, -300, 120, -150, 0],
-        scale: [1, 1.15, 0.9, 1.2, 0.85, 1.1, 1],
+        // Animation simplifiée avec moins d'étapes pour meilleures performances
+        x: [0, 200, -150, 0],
+        y: [0, -150, 100, 0],
+        scale: [1, 1.1, 0.95, 1],
       }}
       transition={{
-        duration: 16, // 13s * 1.2 = 15.6s → 16s (20% plus lent)
+        duration: 20, // Plus lent = moins de calculs par seconde
         ease: "easeInOut",
         repeat: Infinity,
         delay: delay,

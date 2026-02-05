@@ -3,7 +3,8 @@
 */
 
 import { motion } from 'framer-motion'
-import photoMoi from '../../assets/photo-moi-large.jpeg'
+import photoMoiWebP from '../../assets/photo-moi-optimized.webp'
+import photoMoiJpg from '../../assets/photo-moi-optimized.jpg'
 import AnimatedBlob from '../ui/AnimatedBlob'
 import FadeIn from '../ui/FadeIn'
 
@@ -30,14 +31,15 @@ function About() {
               whileHover={{ scale: 1.02 }}
               transition={{ duration: 0.3 }}
             >
-              <motion.img
-                src={photoMoi}
-                alt="Said Kraimbah"
-                className="w-64 h-64 md:w-80 md:h-80 rounded-full object-cover"
-                initial={{ filter: 'grayscale(20%)' }}
-                whileHover={{ filter: 'grayscale(0%)' }}
-                transition={{ duration: 0.3 }}
-              />
+              <picture>
+                <source srcSet={photoMoiWebP} type="image/webp" />
+                <motion.img
+                  src={photoMoiJpg}
+                  alt="Said Kraimbah"
+                  className="w-64 h-64 md:w-80 md:h-80 rounded-full object-cover"
+                  loading="lazy"
+                />
+              </picture>
             </motion.div>
           </FadeIn>
 

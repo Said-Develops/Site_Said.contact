@@ -85,6 +85,7 @@ function Projects() {
                   <motion.img
                     src={project.image}
                     alt={project.title}
+                    loading="lazy"
                     whileHover={{ scale: 1.08 }}
                     transition={{ duration: 0.4 }}
                   />
@@ -107,23 +108,19 @@ function Projects() {
       </div>
 
       {/* Modal avec AnimatePresence */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {selectedProject && (
-          <motion.div
+          <div
             className="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay"
             onClick={() => setSelectedProject(null)}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
           >
             <motion.div
               className="modal-content w-full max-w-3xl max-h-[85vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
-              initial={{ opacity: 0, y: 50, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 30, scale: 0.95 }}
-              transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
             >
               {/* Header */}
               <div className="flex items-start justify-between p-8 border-b border-[var(--border-color)]">
@@ -135,16 +132,14 @@ function Projects() {
                     {selectedProject.title}
                   </h2>
                 </div>
-                <motion.button
+                <button
                   onClick={() => setSelectedProject(null)}
                   className="modal-close-btn"
-                  whileHover={{ scale: 1.1, rotate: 90 }}
-                  whileTap={{ scale: 0.9 }}
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
                   </svg>
-                </motion.button>
+                </button>
               </div>
 
               {/* Content */}
@@ -152,43 +147,33 @@ function Projects() {
                 {/* Technologies */}
                 <div className="flex flex-wrap gap-2">
                   {selectedProject.technologies.map((tech, i) => (
-                    <motion.span
+                    <span
                       key={i}
                       className="tech-badge"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.05 }}
                     >
                       {tech}
-                    </motion.span>
+                    </span>
                   ))}
                 </div>
 
                 {/* Sections */}
                 {selectedProject.content.sections.map((section, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 + i * 0.1 }}
-                  >
+                  <div key={i}>
                     <h3 className="modal-section-title">{section.title}</h3>
                     <p className="modal-section-text">{section.text}</p>
-                  </motion.div>
+                  </div>
                 ))}
 
                 {/* Images */}
                 {selectedProject.images && selectedProject.images.length > 0 && (
                   <div className="grid grid-cols-2 gap-4">
                     {selectedProject.images.map((img, i) => (
-                      <motion.img
+                      <img
                         key={i}
                         src={img}
                         alt={`${selectedProject.title} screenshot`}
                         className="rounded-lg w-full"
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: 0.2 + i * 0.1 }}
+                        loading="lazy"
                       />
                     ))}
                   </div>
@@ -196,20 +181,18 @@ function Projects() {
 
                 {/* Link */}
                 {selectedProject.link && (
-                  <motion.a
+                  <a
                     href={selectedProject.link}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-primary inline-block"
-                    whileHover={{ y: -2, scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
                   >
                     Voir le projet →
-                  </motion.a>
+                  </a>
                 )}
               </div>
             </motion.div>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
     </section>

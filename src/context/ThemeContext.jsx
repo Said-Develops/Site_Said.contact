@@ -8,7 +8,7 @@
   - Le partager à toute l'application
 */
 
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useEffect } from 'react'
 
 // Création du contexte
 const ThemeContext = createContext()
@@ -24,40 +24,20 @@ export function useTheme() {
 
 // Provider qui enveloppe l'application
 export function ThemeProvider({ children }) {
-  // Initialisation : vérifie localStorage, sinon mode clair par défaut
-  const [theme, setTheme] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('theme')
-      return saved || 'light' // Mode clair par défaut
-    }
-    return 'light'
-  })
+  // Mode clair uniquement
+  const theme = 'light'
 
   // Effet pour appliquer le thème au document
   useEffect(() => {
     const root = document.documentElement
-
-    if (theme === 'dark') {
-      root.classList.add('dark')
-      root.classList.remove('light')
-    } else {
-      root.classList.add('light')
-      root.classList.remove('dark')
-    }
-
-    // Sauvegarder dans localStorage
-    localStorage.setItem('theme', theme)
-  }, [theme])
-
-  // Fonction pour basculer le thème
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light')
-  }
+    root.classList.add('light')
+    root.classList.remove('dark')
+  }, [])
 
   const value = {
     theme,
-    toggleTheme,
-    isDark: theme === 'dark'
+    toggleTheme: () => {}, // Fonction vide pour compatibilité
+    isDark: false
   }
 
   return (
