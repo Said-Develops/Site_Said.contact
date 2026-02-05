@@ -1,8 +1,11 @@
 /*
-  PARCOURS - Section CV (nouveau titre)
+  PARCOURS - Section CV avec animations Framer Motion
 */
 
+import { motion } from 'framer-motion'
 import cvPdf from '../../assets/Cv_Said_Kraimbah.pdf'
+import FadeIn, { StaggerContainer, StaggerItem } from '../ui/FadeIn'
+import AnimatedBlob from '../ui/AnimatedBlob'
 
 function Parcours() {
   const experiences = [
@@ -22,7 +25,7 @@ function Parcours() {
       period: 'Septembre 2023 - Juillet 2024',
       title: 'Adjoint Manager de Rayon',
       company: 'Grand Frais, Evreux',
-      desc: 'Management d\'équipe, gestion des stocks, relation fournisseurs.' 
+      desc: 'Management d\'équipe, gestion des stocks, relation fournisseurs.'
     },
   ]
 
@@ -51,60 +54,91 @@ function Parcours() {
     <section id="parcours" className="relative">
       <div className="divider" />
 
-      {/* Blob décoratif */}
-      <div className="gradient-blob blob-blue w-72 h-72 top-40 -right-20" />
+      {/* Blob décoratif avec mouvement fluide */}
+      <AnimatedBlob
+        color="blue"
+        size={288}
+        position={{ top: 160, right: -80 }}
+        delay={1.5}
+      />
 
       <div className="section-container">
         <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-8 mb-16">
           <div>
-            <p className="section-title animate-fade-in-up">Parcours</p>
-            <h2 className="section-heading animate-fade-in-up delay-100">
-              Mon évolution professionnelle.
-            </h2>
+            <FadeIn>
+              <p className="section-title">Parcours</p>
+            </FadeIn>
+            <FadeIn delay={0.1}>
+              <h2 className="section-heading">
+                Mon évolution professionnelle.
+              </h2>
+            </FadeIn>
           </div>
-          <a
-            href={cvPdf}
-            download
-            className="btn-secondary self-start whitespace-nowrap animate-fade-in-up delay-200 btn-animated"
-          >
-            Télécharger CV
-          </a>
+          <FadeIn delay={0.2}>
+            <motion.a
+              href={cvPdf}
+              download
+              className="btn-secondary self-start whitespace-nowrap btn-animated"
+              whileHover={{ y: -3, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              Télécharger CV
+            </motion.a>
+          </FadeIn>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-16">
-          {/* Expériences */}
-          <div className="animate-slide-left delay-200">
+          {/* Expériences avec animation en cascade */}
+          <FadeIn direction="left" delay={0.2}>
             <h3 className="section-subtitle">
               Expériences
             </h3>
-            <div className="space-y-8">
+            <StaggerContainer staggerDelay={0.1} className="space-y-8">
               {experiences.map((exp, index) => (
-                <div key={index} className="timeline-item">
-                  <span className="timeline-period">{exp.period}</span>
-                  <h4 className="timeline-title">{exp.title}</h4>
-                  <p className="timeline-subtitle">{exp.company}</p>
-                  <p className="timeline-desc">{exp.desc}</p>
-                </div>
+                <StaggerItem key={index}>
+                  <motion.div
+                    className="timeline-item"
+                    whileHover={{
+                      paddingLeft: 32,
+                      borderColor: 'var(--accent)',
+                      transition: { duration: 0.2 }
+                    }}
+                  >
+                    <span className="timeline-period">{exp.period}</span>
+                    <h4 className="timeline-title">{exp.title}</h4>
+                    <p className="timeline-subtitle">{exp.company}</p>
+                    <p className="timeline-desc">{exp.desc}</p>
+                  </motion.div>
+                </StaggerItem>
               ))}
-            </div>
-          </div>
+            </StaggerContainer>
+          </FadeIn>
 
-          {/* Formations */}
-          <div className="animate-slide-right delay-200">
+          {/* Formations avec animation en cascade */}
+          <FadeIn direction="right" delay={0.2}>
             <h3 className="section-subtitle">
               Formations
             </h3>
-            <div className="space-y-8">
+            <StaggerContainer staggerDelay={0.1} className="space-y-8">
               {formations.map((form, index) => (
-                <div key={index} className="timeline-item">
-                  <span className="timeline-period">{form.period}</span>
-                  <h4 className="timeline-title">{form.title}</h4>
-                  <p className="timeline-subtitle">{form.school}</p>
-                  <p className="timeline-desc">{form.desc}</p>
-                </div>
+                <StaggerItem key={index}>
+                  <motion.div
+                    className="timeline-item"
+                    whileHover={{
+                      paddingLeft: 32,
+                      borderColor: 'var(--accent)',
+                      transition: { duration: 0.2 }
+                    }}
+                  >
+                    <span className="timeline-period">{form.period}</span>
+                    <h4 className="timeline-title">{form.title}</h4>
+                    <p className="timeline-subtitle">{form.school}</p>
+                    <p className="timeline-desc">{form.desc}</p>
+                  </motion.div>
+                </StaggerItem>
               ))}
-            </div>
-          </div>
+            </StaggerContainer>
+          </FadeIn>
         </div>
       </div>
     </section>

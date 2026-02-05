@@ -1,8 +1,11 @@
 /*
-  CONTACT - Section formulaire minimaliste
+  CONTACT - Section formulaire avec animations Framer Motion
 */
 
 import { useState } from 'react'
+import { motion } from 'framer-motion'
+import FadeIn from '../ui/FadeIn'
+import AnimatedBlob from '../ui/AnimatedBlob'
 
 function Contact() {
   const [formData, setFormData] = useState({ nom: '', email: '', message: '' })
@@ -36,81 +39,118 @@ function Contact() {
     <section id="contact" className="relative">
       <div className="divider" />
 
-      {/* Blob décoratif */}
-      <div className="gradient-blob blob-purple w-72 h-72 top-20 -right-20" />
+      {/* Blob décoratif avec mouvement fluide */}
+      <AnimatedBlob
+        color="purple"
+        size={288}
+        position={{ top: 80, right: -80 }}
+        delay={2.5}
+      />
 
       <div className="section-container">
         <div className="max-w-2xl mx-auto text-center">
-          <p className="section-title animate-fade-in-up">Contact</p>
-          <h2 className="section-heading animate-fade-in-up delay-100">
-            Travaillons ensemble.
-          </h2>
-          <p className="text-secondary mb-12 animate-fade-in-up delay-200">
-            Un projet en tête ? Une opportunité ? N'hésitez pas à me contacter.
-          </p>
+          <FadeIn>
+            <p className="section-title">Contact</p>
+          </FadeIn>
+          <FadeIn delay={0.1}>
+            <h2 className="section-heading">
+              Travaillons ensemble.
+            </h2>
+          </FadeIn>
+          <FadeIn delay={0.2}>
+            <p className="text-secondary mb-12">
+              Un projet en tête ? Une opportunité ? N'hésitez pas à me contacter.
+            </p>
+          </FadeIn>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="max-w-xl mx-auto space-y-6 animate-fade-in-up delay-300"
-        >
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <label htmlFor="name" className="form-label">
-                Nom
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="nom"
-                value={formData.nom}
-                onChange={handleChange}
-                required
-                placeholder="Votre nom"
-                className="glass-input"
-              />
-            </div>
-            <div>
-              <label htmlFor="email" className="form-label">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                placeholder="votre@email.com"
-                className="glass-input"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="message" className="form-label">
-              Message
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              rows={5}
-              required
-              placeholder="Décrivez votre projet..."
-              className="glass-input resize-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn-primary w-full btn-animated"
-            disabled={isSubmitting}
+        <FadeIn delay={0.3}>
+          <form
+            onSubmit={handleSubmit}
+            className="max-w-xl mx-auto space-y-6"
           >
-            {isSubmitting ? 'Envoi...' : isSubmitted ? 'Envoyé !' : 'Envoyer'}
-          </button>
-        </form>
+            <div className="grid md:grid-cols-2 gap-6">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.4, duration: 0.4 }}
+              >
+                <label htmlFor="name" className="form-label">
+                  Nom
+                </label>
+                <motion.input
+                  type="text"
+                  id="name"
+                  name="nom"
+                  value={formData.nom}
+                  onChange={handleChange}
+                  required
+                  placeholder="Votre nom"
+                  className="glass-input"
+                  whileFocus={{ scale: 1.01, borderColor: 'var(--accent)' }}
+                />
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.5, duration: 0.4 }}
+              >
+                <label htmlFor="email" className="form-label">
+                  Email
+                </label>
+                <motion.input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  placeholder="votre@email.com"
+                  className="glass-input"
+                  whileFocus={{ scale: 1.01, borderColor: 'var(--accent)' }}
+                />
+              </motion.div>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.6, duration: 0.4 }}
+            >
+              <label htmlFor="message" className="form-label">
+                Message
+              </label>
+              <motion.textarea
+                id="message"
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                rows={5}
+                required
+                placeholder="Décrivez votre projet..."
+                className="glass-input resize-none"
+                whileFocus={{ scale: 1.01, borderColor: 'var(--accent)' }}
+              />
+            </motion.div>
+
+            <motion.button
+              type="submit"
+              className="btn-primary w-full btn-animated"
+              disabled={isSubmitting}
+              whileHover={{ y: -3, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.7, duration: 0.4 }}
+            >
+              {isSubmitting ? 'Envoi...' : isSubmitted ? 'Envoyé !' : 'Envoyer'}
+            </motion.button>
+          </form>
+        </FadeIn>
       </div>
     </section>
   )

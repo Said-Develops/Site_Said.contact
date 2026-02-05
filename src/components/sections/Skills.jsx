@@ -1,6 +1,10 @@
 /*
-  SKILLS - Section Compétences
+  SKILLS - Section Compétences avec animations Framer Motion
 */
+
+import { motion } from 'framer-motion'
+import FadeIn, { StaggerContainer, StaggerItem } from '../ui/FadeIn'
+import AnimatedBlob from '../ui/AnimatedBlob'
 
 function Skills() {
   const softSkills = [
@@ -17,45 +21,73 @@ function Skills() {
     <section id="skills" className="relative">
       <div className="divider" />
 
-      {/* Blob décoratif */}
-      <div className="gradient-blob blob-purple w-80 h-80 -top-20 -left-40" />
+      {/* Blob décoratif avec mouvement fluide */}
+      <AnimatedBlob
+        color="purple"
+        size={320}
+        position={{ top: -80, left: -160 }}
+        delay={0.5}
+      />
 
       <div className="section-container">
-        <p className="section-title animate-fade-in-up">Compétences</p>
-        <h2 className="section-heading max-w-2xl animate-fade-in-up delay-100">
-          Les outils et qualités que j'apporte à chaque projet.
-        </h2>
+        <FadeIn>
+          <p className="section-title">Compétences</p>
+        </FadeIn>
+        <FadeIn delay={0.1}>
+          <h2 className="section-heading max-w-2xl">
+            Les outils et qualités que j'apporte à chaque projet.
+          </h2>
+        </FadeIn>
 
         <div className="grid lg:grid-cols-2 gap-16">
 
-          {/* Soft Skills */}
-          <div className="animate-slide-left delay-200">
+          {/* Soft Skills avec animation en cascade */}
+          <FadeIn direction="left" delay={0.2}>
             <h3 className="section-subtitle">
               Soft Skills
             </h3>
-            <div className="space-y-4">
+            <StaggerContainer staggerDelay={0.08} className="space-y-4">
               {softSkills.map((skill, index) => (
-                <div key={index} className="skill-item">
-                  <h4 className="skill-title">{skill.name}</h4>
-                  <p className="skill-desc">{skill.desc}</p>
-                </div>
+                <StaggerItem key={index}>
+                  <motion.div
+                    className="skill-item"
+                    whileHover={{
+                      x: 8,
+                      backgroundColor: 'var(--bg-tertiary)',
+                      transition: { duration: 0.2 }
+                    }}
+                  >
+                    <h4 className="skill-title">{skill.name}</h4>
+                    <p className="skill-desc">{skill.desc}</p>
+                  </motion.div>
+                </StaggerItem>
               ))}
-            </div>
-          </div>
+            </StaggerContainer>
+          </FadeIn>
 
-          {/* Technologies */}
-          <div className="animate-slide-right delay-200">
+          {/* Technologies avec animation en cascade */}
+          <FadeIn direction="right" delay={0.2}>
             <h3 className="section-subtitle">
               Technologies
             </h3>
-            <div className="flex flex-wrap gap-3">
+            <StaggerContainer staggerDelay={0.05} className="flex flex-wrap gap-3">
               {technologies.map((tech, index) => (
-                <span key={index} className="tech-badge">
-                  {tech}
-                </span>
+                <StaggerItem key={index}>
+                  <motion.span
+                    className="tech-badge"
+                    whileHover={{
+                      y: -4,
+                      scale: 1.05,
+                      transition: { duration: 0.2 }
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    {tech}
+                  </motion.span>
+                </StaggerItem>
               ))}
-            </div>
-          </div>
+            </StaggerContainer>
+          </FadeIn>
         </div>
       </div>
     </section>

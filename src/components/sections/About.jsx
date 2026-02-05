@@ -1,52 +1,73 @@
 /*
-  ABOUT - Section À propos avec photo ronde et animations
+  ABOUT - Section À propos avec animations Framer Motion
 */
 
+import { motion } from 'framer-motion'
 import photoMoi from '../../assets/photo-moi-large.jpeg'
+import AnimatedBlob from '../ui/AnimatedBlob'
+import FadeIn from '../ui/FadeIn'
 
 function About() {
   return (
     <section id="about" className="relative">
       <div className="divider" />
 
-      {/* Blob décoratif */}
-      <div className="gradient-blob blob-cyan w-64 h-64 top-40 right-10" />
+      {/* Blob décoratif avec mouvement fluide */}
+      <AnimatedBlob
+        color="cyan"
+        size={256}
+        position={{ top: 160, right: 40 }}
+        delay={1}
+      />
 
       <div className="section-container">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
 
-          {/* Image avec contour gradient */}
-          <div className="order-2 lg:order-1 flex justify-center">
-            <div className="photo-container animate-fade-in-up">
-              <img
+          {/* Image avec animation */}
+          <FadeIn direction="left" className="order-2 lg:order-1 flex justify-center">
+            <motion.div
+              className="photo-container"
+              whileHover={{ scale: 1.02 }}
+              transition={{ duration: 0.3 }}
+            >
+              <motion.img
                 src={photoMoi}
                 alt="Said Kraimbah"
                 className="w-64 h-64 md:w-80 md:h-80 rounded-full object-cover"
+                initial={{ filter: 'grayscale(20%)' }}
+                whileHover={{ filter: 'grayscale(0%)' }}
+                transition={{ duration: 0.3 }}
               />
-            </div>
-          </div>
+            </motion.div>
+          </FadeIn>
 
           {/* Content */}
           <div className="order-1 lg:order-2">
-            <p className="section-title animate-fade-in-up">À propos</p>
-            <h2 className="section-heading animate-fade-in-up delay-100">
-              Passionné par le code propre et les solutions efficaces.
-            </h2>
+            <FadeIn>
+              <p className="section-title">À propos</p>
+            </FadeIn>
+            <FadeIn delay={0.1}>
+              <h2 className="section-heading">
+                Passionné par le code propre et les solutions efficaces.
+              </h2>
+            </FadeIn>
 
-            <div className="space-y-6 opacity-70 animate-fade-in-up delay-200">
-              <p>
-                Développeur logiciel spécialisé en <strong className="opacity-100">C#</strong> et <strong className="opacity-100">.NET</strong>,
-                je m'efforce de créer des applications robustes et maintenables.
-              </p>
-              <p>
-                Mon parcours m'a appris la rigueur, l'organisation et l'importance
-                de la communication claire dans les projets techniques.
-              </p>
-              <p>
-                Je consacre du temps chaque jour à la veille technologique
-                pour rester à la pointe des bonnes pratiques.
-              </p>
-            </div>
+            <FadeIn delay={0.2}>
+              <div className="space-y-6 opacity-70">
+                <p>
+                  Développeur logiciel spécialisé en <strong className="opacity-100">C#</strong> et <strong className="opacity-100">.NET</strong>,
+                  je m'efforce de créer des applications robustes et maintenables.
+                </p>
+                <p>
+                  Mon parcours m'a appris la rigueur, l'organisation et l'importance
+                  de la communication claire dans les projets techniques.
+                </p>
+                <p>
+                  Je consacre du temps chaque jour à la veille technologique
+                  pour rester à la pointe des bonnes pratiques.
+                </p>
+              </div>
+            </FadeIn>
           </div>
         </div>
       </div>
