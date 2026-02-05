@@ -57,7 +57,7 @@ function About() {
             <FadeIn delay={0.2}>
               <div className="space-y-6 opacity-70">
                 <p>
-                  Développeur logiciel spécialisé en <strong className="opacity-100">C#</strong> et <strong className="opacity-100">.NET</strong>,
+                  Développeur logiciel spécialisé en <strong className="opacity-100">C# .NET</strong> et <strong className="opacity-100">React</strong>,
                   je m'efforce de créer des applications robustes et maintenables.
                 </p>
                 <p>

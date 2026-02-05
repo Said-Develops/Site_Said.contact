@@ -77,29 +77,31 @@ function Hero() {
           initial="hidden"
           animate="visible"
         >
-          {/* Intro text */}
+                    {/* Intro text */}
           <motion.p
-            className="text-sm mb-6 opacity-60"
+            className="text-xl mb-6 opacity-60"
             variants={itemVariants}
           >
-            Développeur Logiciel
+            Said Kraimbah
           </motion.p>
+
 
           {/* Main heading - Animation spéciale */}
           <motion.h1
             className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.9] mb-8"
             variants={titleVariants}
           >
-            Créer des solutions
+            Développeur  
             <motion.span
               className="opacity-50"
               initial={{ opacity: 0 }}
               animate={{ opacity: 0.5 }}
               transition={{ delay: 0.8, duration: 0.6 }}
             >
-              {' '}élégantes{' '}
+              {' '}Spécialisé{' '}
             </motion.span>
-            et performantes.
+            
+            .NET & React.
           </motion.h1>
 
           {/* Description */}
@@ -107,8 +109,8 @@ function Hero() {
             className="text-lg md:text-xl max-w-xl mb-12 opacity-70"
             variants={itemVariants}
           >
-            Spécialisé en C#, .NET et React. Je conçois des applications
-            robustes avec une attention particulière à la qualité du code.
+            Passionné par le développement logiciel. 
+            Focus clean code, performance et architecture robuste.
           </motion.p>
 
           {/* CTA Buttons */}
