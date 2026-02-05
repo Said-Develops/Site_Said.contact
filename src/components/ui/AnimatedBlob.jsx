@@ -26,8 +26,8 @@ function AnimatedBlob({
     cyan: 'blob-cyan'
   }
 
-  // Taille : +50% puis -20% = x1.2
-  const actualSize = size * 1.2
+  // Taille : 1.2 * 0.8 = 0.96 (quasiment la taille d'origine)
+  const actualSize = size * 0.96
 
   return (
     <motion.div
@@ -38,17 +38,23 @@ function AnimatedBlob({
         ...position,
         // Forcer l'arrière-plan
         zIndex: -10,
-        opacity: 0.4, // Plus transparent = plus "loin"
-        filter: 'blur(80px)', // Plus flou = plus "loin"
+        opacity: 0.4,
+        filter: 'blur(80px)',
+        // FIX iOS : forcer le rendu GPU pour éviter les trainées
+        WebkitBackfaceVisibility: 'hidden',
+        backfaceVisibility: 'hidden',
+        WebkitPerspective: 1000,
+        perspective: 1000,
+        willChange: 'transform',
+        transform: 'translateZ(0)',
       }}
-      // Animation avec amplitude x3
       animate={{
         x: [0, 300, -240, 360, -180, 120, 0],
         y: [0, -240, 180, -300, 120, -150, 0],
         scale: [1, 1.15, 0.9, 1.2, 0.85, 1.1, 1],
       }}
       transition={{
-        duration: 13, // 20% plus lent (11s → 13s)
+        duration: 16, // 13s * 1.2 = 15.6s → 16s (20% plus lent)
         ease: "easeInOut",
         repeat: Infinity,
         delay: delay,
