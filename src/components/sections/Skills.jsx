@@ -70,20 +70,19 @@ function Skills() {
             <h3 className="section-subtitle">
               Technologies
             </h3>
-            <StaggerContainer staggerDelay={0.05} className="flex flex-wrap gap-3">
+            <StaggerContainer staggerDelay={0.08} className="space-y-4">
               {technologies.map((tech, index) => (
                 <StaggerItem key={index}>
-                  <motion.span
-                    className="tech-badge"
+                  <motion.div
+                    className="skill-item"
                     whileHover={{
-                      y: -4,
-                      scale: 1.05,
+                      x: 8,
+                      backgroundColor: 'var(--bg-tertiary)',
                       transition: { duration: 0.2 }
                     }}
-                    whileTap={{ scale: 0.95 }}
                   >
-                    {tech}
-                  </motion.span>
+                    <h4 className="skill-title text-lg">{tech}</h4>
+                  </motion.div>
                 </StaggerItem>
               ))}
             </StaggerContainer>
