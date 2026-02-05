@@ -393,6 +393,30 @@ img {
 }
 
 /*
+  GLASS SKILL CARD - Glassmorphism sobre
+*/
+.glass-skill-card {
+  padding: 20px 24px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 16px;
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: all 0.3s ease;
+}
+
+.glass-skill-card:hover {
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+/*
   PROJECT CARD
 */
 .project-card {
@@ -942,39 +966,46 @@ img {
 }
 
 /*
-  TECH CARD - Carte pour les technologies avec logo
+  TECH CARD - Glassmorphism sobre avec logos
 */
 .tech-card {
-  padding: 24px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  transition: all 0.3s ease;
+  padding: 28px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 18px;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 140px;
   position: relative;
-  overflow: hidden;
 }
 
 .tech-card:hover {
-  background: var(--bg-tertiary);
-  border-color: var(--accent);
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.15);
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(59, 130, 246, 0.3);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transform: translateY(-2px);
 }
 
-/* Effet de glow au survol */
+/* Effet de glow subtil au survol */
 .tech-card-glow {
   position: absolute;
   width: 100%;
   height: 100%;
   top: 0;
   left: 0;
-  background: radial-gradient(circle at center, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+  background: radial-gradient(circle at center, rgba(59, 130, 246, 0.08) 0%, transparent 65%);
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.3s ease;
   pointer-events: none;
 }
 

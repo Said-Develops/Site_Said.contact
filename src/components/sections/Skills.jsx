@@ -52,10 +52,13 @@ function Skills() {
           </h2>
         </FadeIn>
 
-        <div className="grid lg:grid-cols-2 gap-16">
+        <div className="grid lg:grid-cols-2 gap-16 relative">
 
           {/* Soft Skills avec animation en cascade */}
           <FadeIn direction="left" delay={0.2}>
+            {/* Arrière-plan flou pour effet verre */}
+            <div className="absolute -z-10 top-20 left-0 w-72 h-72 bg-gradient-to-br from-blue-400 to-purple-400 rounded-full opacity-20 blur-3xl" />
+            <div className="absolute -z-10 bottom-20 left-10 w-56 h-56 bg-gradient-to-br from-cyan-400 to-blue-400 rounded-full opacity-15 blur-3xl" />
             <h3 className="section-subtitle">
               Soft Skills
             </h3>
@@ -63,14 +66,13 @@ function Skills() {
               {softSkills.map((skill, index) => (
                 <StaggerItem key={index}>
                   <motion.div
-                    className="skill-item"
+                    className="glass-skill-card"
                     whileHover={{
-                      x: 8,
-                      backgroundColor: 'var(--bg-tertiary)',
-                      transition: { duration: 0.2 }
+                      y: -4,
+                      transition: { duration: 0.3 }
                     }}
                   >
-                    <h4 className="skill-title">{skill.name}</h4>
+                    <h4 className="skill-title font-medium">{skill.name}</h4>
                     <p className="skill-desc">{skill.desc}</p>
                   </motion.div>
                 </StaggerItem>
@@ -80,6 +82,9 @@ function Skills() {
 
           {/* Technologies en grille avec logos */}
           <FadeIn direction="right" delay={0.2}>
+            {/* Arrière-plan flou pour effet verre */}
+            <div className="absolute -z-10 top-32 right-0 w-80 h-80 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full opacity-20 blur-3xl" />
+            <div className="absolute -z-10 bottom-32 right-10 w-64 h-64 bg-gradient-to-br from-indigo-400 to-purple-400 rounded-full opacity-15 blur-3xl" />
             <h3 className="section-subtitle">
               Technologies
             </h3>
