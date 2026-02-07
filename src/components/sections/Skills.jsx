@@ -11,7 +11,7 @@ import csharpLogo from '../../assets/c--4.svg'
 import dotnetLogo from '../../assets/dotnet-tile.svg'
 import reactLogo from '../../assets/react.svg'
 import jsLogo from '../../assets/javascript-logo.svg'
-import mysqlLogo from '../../assets/mysql-logo.svg'
+import dbLogo from '../../assets/database.svg'
 import tsLogo from '../../assets/typescript.svg'
 
 function Skills() {
@@ -29,7 +29,7 @@ function Skills() {
     { name: 'JavaScript', logo: jsLogo },
     { name: 'TypeScript', logo: tsLogo },
     { name: 'React', logo: reactLogo },
-    { name: 'SQL', logo: mysqlLogo },
+    { name: 'SQL', logo: dbLogo },
   ]
 
   return (
