@@ -12,6 +12,7 @@ import dotnetLogo from '../../assets/dotnet-tile.svg'
 import reactLogo from '../../assets/react.svg'
 import jsLogo from '../../assets/javascript-logo.svg'
 import mysqlLogo from '../../assets/mysql-logo.svg'
+import tsLogo from '../../assets/typescript.svg'
 
 function Skills() {
   const softSkills = [
@@ -26,6 +27,7 @@ function Skills() {
     { name: 'C#', logo: csharpLogo },
     { name: '.NET', logo: dotnetLogo },
     { name: 'JavaScript', logo: jsLogo },
+    { name: 'TypeScript', logo: tsLogo },
     { name: 'React', logo: reactLogo },
     { name: 'SQL', logo: mysqlLogo },
   ]

@@ -953,15 +953,25 @@ img {
 
 /* Désactiver les effets coûteux sur mobile pour meilleures performances */
 @media (max-width: 768px) {
+  html {
+    scroll-behavior: auto; /* smooth scroll cause du flickering sur mobile */
+  }
+
   .gradient-blob {
     opacity: 0.35;
-    filter: blur(50px); /* Réduit sur mobile mais reste visible */
+    filter: blur(50px);
   }
 
   .glass-card,
   .glass-nav {
-    backdrop-filter: blur(8px); /* Encore moins de blur sur mobile */
+    backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* Éviter les repaints pendant le scroll */
+  .glass-nav {
+    will-change: auto;
+    transition: none;
   }
 }
 

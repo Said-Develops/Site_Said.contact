@@ -17,7 +17,8 @@
       "Bash(timeout /t 5 /nobreak)",
       "Bash(curl:*)",
       "Bash(find:*)",
-      "Bash(node optimize-images.js:*)"
+      "Bash(node optimize-images.js:*)",
+      "WebFetch(domain:raw.githubusercontent.com)"
     ]
   }
 }
