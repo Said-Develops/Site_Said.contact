@@ -19,7 +19,7 @@ function Parcours() {
       period: 'Fevrier 2025 - Juin 2025',
       title: 'Stage Développeur',
       company: 'Cegid, Boulogne-Billancourt',
-      desc: 'C#, .NET. Développement d\'applications métier.'
+      desc: 'C#, .NET, Développement d\'applications métier.'
     },
     {
       period: 'Septembre 2023 - Juillet 2024',
