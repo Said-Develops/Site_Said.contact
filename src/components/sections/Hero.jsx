@@ -64,6 +64,10 @@ export default function Hero({ reduced }) {
 
       <div className="section-container w-full !py-24">
         <div data-hero-content className="max-w-3xl">
+          <p data-hero-fade className="text-xl mb-6 text-ink-2">
+            Said Kraimbah
+          </p>
+
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.95] mb-8">
             <span className="block overflow-hidden pb-[0.08em]">
               <span data-hero-line className="block">Développeur</span>
