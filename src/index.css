@@ -426,6 +426,16 @@ html.is-locked {
 .timeline-item {
   position: relative;
   padding-left: 24px;
+  transition: translate 0.5s var(--ease-smooth);
+}
+@media (hover: hover) {
+  .timeline-item:hover { translate: 10px 0; }
+  .timeline-item:hover::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 5px rgb(59 130 246 / 0.18);
+  }
+  .timeline-item:hover .timeline-title { color: var(--color-accent); }
 }
 .timeline-item::before {
   content: '';
@@ -437,9 +447,10 @@ html.is-locked {
   border-radius: 50%;
   background: white;
   border: 1.5px solid var(--color-mute);
+  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
 }
 .timeline-period { font-size: 14px; color: var(--color-mute); }
-.timeline-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-top: 6px; }
+.timeline-title { transition: color 0.3s; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-top: 6px; }
 .timeline-subtitle { font-size: 16px; color: var(--color-ink-2); margin-top: 2px; }
 .timeline-desc { font-size: 14px; color: var(--color-mute); margin-top: 8px; }
 
@@ -498,57 +509,163 @@ html.is-locked {
 
 /* ------------------------------------------------------------- Compétences */
 
+/* Bande typographique qui glisse avec le scroll */
+.band {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: 12px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.band-row {
+  display: flex;
+  width: max-content;
+  gap: 0.5em;
+  font-size: clamp(3.5rem, 9vw, 8.5rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+  will-change: transform;
+}
+.band-row + .band-row { margin-top: 0.08em; }
+.band-word { color: var(--color-ink); }
+.band-word--ghost {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(15 23 42 / 0.35);
+}
+
+/* Soft skills : au survol, une vague pastel traverse la ligne */
 .soft-row {
+  position: relative;
   display: grid;
   gap: 6px 32px;
   align-items: baseline;
   padding: 24px 0;
   border-bottom: 1px solid var(--color-line);
+  isolation: isolate;
+}
+.soft-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -24px;
+  z-index: -1;
+  border-radius: 20px;
+  background: linear-gradient(100deg, #dbeafe, #ede9fe 45%, #fce7f3);
+  clip-path: inset(0 100% 0 0 round 20px);
+  transition: clip-path 0.7s var(--ease-smooth);
 }
 .soft-name {
   font-size: clamp(2rem, 4.6vw, 4rem);
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.05;
+  transition: translate 0.6s var(--ease-smooth), letter-spacing 0.6s var(--ease-smooth);
+}
+.soft-desc {
+  color: var(--color-ink-2);
+  transition: color 0.4s, translate 0.6s var(--ease-smooth);
+}
+@media (hover: hover) {
+  .soft-row:hover::before { clip-path: inset(0 0 0 0 round 20px); }
+  .soft-row:hover .soft-name { translate: 16px 0; letter-spacing: -0.04em; }
+  .soft-row:hover .soft-desc { color: var(--color-ink); translate: -8px 0; }
 }
 @media (min-width: 768px) {
   .soft-row {
     grid-template-columns: 1.4fr 1fr;
     padding: 30px 0;
   }
+  .soft-desc { text-align: right; font-size: 1.125rem; }
 }
 
+/* Technologies : au survol le logo se soulève, la case se teinte */
 .tech-strip {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   border-top: 1px solid var(--color-line);
   border-left: 1px solid var(--color-line);
 }
-.tech-strip li {
+@media (min-width: 640px) {
+  .tech-strip { grid-template-columns: repeat(4, 1fr); }
+}
+.tech-cell {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 32px 12px;
+  gap: 16px;
+  padding: 40px 12px;
   border-right: 1px solid var(--color-line);
   border-bottom: 1px solid var(--color-line);
   background: rgb(255 255 255 / 0.6);
+  overflow: hidden;
+  isolation: isolate;
+}
+.tech-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 110%, #ede9fe, #dbeafe 45%, transparent 75%);
+  opacity: 0;
+  transform: translateY(30%);
+  transition: opacity 0.5s, transform 0.7s var(--ease-smooth);
+}
+.tech-logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  transition: transform 0.7s var(--ease-smooth), filter 0.7s var(--ease-smooth);
+}
+.tech-name {
+  font-weight: 500;
+  transition: color 0.3s, letter-spacing 0.5s var(--ease-smooth);
+}
+@media (hover: hover) {
+  .tech-cell:hover::before { opacity: 1; transform: translateY(0); }
+  .tech-cell:hover .tech-logo {
+    transform: translateY(-8px) scale(1.15) rotate(-6deg);
+    filter: drop-shadow(0 14px 14px rgb(15 23 42 / 0.18));
+  }
+  .tech-cell:hover .tech-name { color: var(--color-accent); letter-spacing: 0.02em; }
 }
 @media (min-width: 1024px) {
-  .tech-strip { grid-template-columns: repeat(6, 1fr); }
-  .tech-strip li { padding: 44px 12px; }
+  .tech-cell { padding: 52px 12px; }
 }
 
 /* ----------------------------------------------------------------- Projets */
 
 .project-row {
+  position: relative;
   display: grid;
   gap: 24px;
   width: 100%;
   padding: 36px 0;
   text-align: left;
   border-bottom: 1px solid var(--color-line);
+  isolation: isolate;
+}
+/* Survol : vague pastel, titre qui avance, image qui pivote légèrement */
+.project-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -28px;
+  z-index: -1;
+  border-radius: 24px;
+  background: linear-gradient(100deg, #dbeafe, #ede9fe 50%, #fce7f3);
+  clip-path: inset(0 100% 0 0 round 24px);
+  transition: clip-path 0.8s var(--ease-smooth);
+}
+.project-row-text > * {
+  transition: translate 0.6s var(--ease-smooth);
+}
+@media (hover: hover) {
+  .project-row:hover::before { clip-path: inset(0 0 0 0 round 24px); }
+  .project-row:hover .project-row-text > * { translate: 18px 0; }
+  .project-row:hover .project-row-media { rotate: -2deg; translate: 0 -6px; }
 }
 @media (min-width: 1024px) {
   .project-row {
@@ -572,6 +689,7 @@ html.is-locked {
 }
 .project-row-media {
   display: block;
+  transition: rotate 0.8s var(--ease-smooth), translate 0.8s var(--ease-smooth), box-shadow 0.8s;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 18px;

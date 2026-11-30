@@ -38,17 +38,17 @@ export default function About() {
             </div>
           </div>
 
-          <div data-reveal="stagger" className="lg:col-span-6 lg:col-start-7 space-y-8 text-lg md:text-xl leading-relaxed text-ink-2 lg:pb-6">
-            <p>
+          <div className="lg:col-span-6 lg:col-start-7 space-y-8 text-lg md:text-xl leading-relaxed text-ink-2 lg:pb-6">
+            <p data-reveal="words">
               Développeur logiciel spécialisé en <strong className="text-ink font-semibold">C# .NET</strong> et{' '}
               <strong className="text-ink font-semibold">React</strong>, je m&apos;efforce de créer des applications
               robustes et maintenables.
             </p>
-            <p>
+            <p data-reveal="words">
               Mon parcours m&apos;a appris la rigueur, l&apos;organisation et l&apos;importance de la communication
               claire dans les projets techniques.
             </p>
-            <p>
+            <p data-reveal="words">
               Je consacre du temps chaque jour à la veille technologique pour rester à la pointe des bonnes pratiques.
             </p>
           </div>

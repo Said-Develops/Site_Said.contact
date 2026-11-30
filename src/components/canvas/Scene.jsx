@@ -75,14 +75,21 @@ function Blob({ reduced, detail, pointer, mode, shift, seed }) {
       const baseX = mobile ? viewport.width * 0.18 : viewport.width * 0.26
       const baseY = mobile ? viewport.height * 0.22 : viewport.height * 0.02
       const scroll = clamp(window.scrollY / window.innerHeight, 0, 1)
-      g.position.x = damp(g.position.x, baseX + s.x * 0.12, 2.5, delta)
-      g.position.y = damp(g.position.y, baseY + s.y * 0.08 + scroll * 0.6, 2.5, delta)
+      const t = reduced ? 0 : three.clock.elapsedTime
+      const wanderX = Math.sin(t * 0.22) * viewport.width * 0.02
+      const wanderY = Math.cos(t * 0.17) * viewport.height * 0.03
+      g.position.x = damp(g.position.x, baseX + wanderX + s.x * 0.12, 2.5, delta)
+      g.position.y = damp(g.position.y, baseY + wanderY + s.y * 0.08 + scroll * 0.6, 2.5, delta)
       g.scale.setScalar(radius * (0.7 + 0.3 * s.intro))
     } else {
       // Sections : la forme remplit son cadre et suit à peine la souris
       const radius = Math.min(viewport.width, viewport.height) * 0.3
-      g.position.x = damp(g.position.x, s.x * 0.06, 2.5, delta)
-      g.position.y = damp(g.position.y, s.y * 0.06, 2.5, delta)
+      // Petite balade lente (courbe de Lissajous), propre à chaque forme via seed
+      const t = reduced ? 0 : three.clock.elapsedTime
+      const wanderX = Math.sin(t * 0.32 + seed) * viewport.width * 0.08
+      const wanderY = Math.cos(t * 0.24 + seed * 1.7) * viewport.height * 0.07
+      g.position.x = damp(g.position.x, wanderX + s.x * 0.06, 2.5, delta)
+      g.position.y = damp(g.position.y, wanderY + s.y * 0.06, 2.5, delta)
       g.scale.setScalar(radius * (0.7 + 0.3 * s.intro))
     }
 
