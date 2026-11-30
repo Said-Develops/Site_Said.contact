@@ -1,134 +1,115 @@
 /*
-  HEADER — navigation fixe en mode "difference" (lisible sur tous les fonds).
-  Se cache quand on descend, réapparaît quand on remonte.
-  Sur mobile : menu plein écran animé.
+  HEADER — barre de navigation en verre dépoli, fixe en haut.
+  Une ombre légère apparaît dès qu'on a commencé à scroller.
+  Sur mobile : menu déroulant animé.
 */
 import { useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap'
-import { lockScroll, scrollToTarget } from '../../lib/scroll'
-import { RollText, LINKEDIN_URL, GITHUB_URL } from '../ui/Bits'
+import { scrollToTarget } from '../../lib/scroll'
+import { LINKEDIN_URL, GITHUB_URL, LinkedInIcon, GitHubIcon } from '../ui/Bits'
 
 const NAV = [
-  { href: '#about', label: 'À propos', index: '01' },
-  { href: '#skills', label: 'Compétences', index: '02' },
-  { href: '#parcours', label: 'Parcours', index: '03' },
-  { href: '#projects', label: 'Projets', index: '04' },
-  { href: '#contact', label: 'Contact', index: '05' },
+  { href: '#about', label: 'À propos' },
+  { href: '#skills', label: 'Compétences' },
+  { href: '#parcours', label: 'Parcours' },
+  { href: '#projects', label: 'Projets' },
+  { href: '#contact', label: 'Contact' },
 ]
 
 export default function Header() {
   const bar = useRef(null)
   const menu = useRef(null)
   const [open, setOpen] = useState(false)
-  const openRef = useRef(false)
 
-  // Cacher / montrer la barre selon le sens du scroll
   useGSAP(() => {
     ScrollTrigger.create({
-      start: 0,
+      start: 20,
       end: 'max',
-      onUpdate: (self) => {
-        const hide = self.direction === 1 && self.scroll() > 160 && !openRef.current
-        gsap.to(bar.current, { yPercent: hide ? -120 : 0, duration: 0.6, ease: 'power3.out', overwrite: true })
-      },
+      onToggle: (self) => bar.current.classList.toggle('is-scrolled', self.isActive),
     })
   })
 
-  // Animation d'ouverture / fermeture du menu mobile
   useEffect(() => {
-    openRef.current = open
     const el = menu.current
-    const links = el.querySelectorAll('[data-menu-item]')
+    const items = el.querySelectorAll('[data-menu-item]')
     if (open) {
-      lockScroll(true)
-      gsap.set(el, { visibility: 'visible' })
-      gsap.fromTo(el, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut' })
-      gsap.fromTo(links, { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.06, delay: 0.35, ease: 'expo.out' })
-    } else if (el.style.visibility === 'visible') {
-      gsap.to(el, {
-        clipPath: 'inset(0% 0% 100% 0%)',
-        duration: 0.7,
-        ease: 'expo.inOut',
-        onComplete: () => {
-          gsap.set(el, { visibility: 'hidden' })
-        },
-      })
-      lockScroll(false)
+      gsap.to(el, { height: 'auto', duration: 0.5, ease: 'power3.out' })
+      gsap.fromTo(items, { y: -8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.04, delay: 0.1 })
+    } else {
+      gsap.to(el, { height: 0, duration: 0.4, ease: 'power3.inOut' })
     }
   }, [open])
 
   const goTo = (e, href) => {
     e.preventDefault()
     setOpen(false)
-    // On attend la fermeture du menu avant de défiler
-    setTimeout(() => scrollToTarget(href), 350)
+    scrollToTarget(href)
   }
 
   return (
-    <>
-      <header ref={bar} className="fixed top-0 inset-x-0 z-50 mix-blend-difference text-white">
-        <div className="gutter flex items-center justify-between h-20">
-          <a href="#top" className="font-display font-bold text-lg tracking-tight" aria-label="Retour en haut">
-            <RollText>Said Kraimbah</RollText>
+    <header ref={bar} className="glass-nav fixed top-0 inset-x-0 z-50">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="flex items-center justify-between h-16">
+          <a href="#top" className="font-semibold tracking-wide hover:opacity-70 transition-opacity">
+            Said Kraimbah
           </a>
 
-          <nav className="hidden md:flex items-center gap-8" aria-label="Navigation principale">
+          <nav className="hidden md:flex items-center gap-7" aria-label="Navigation principale">
             {NAV.map((link) => (
-              <a key={link.href} href={link.href} className="mono-label">
-                <RollText>{link.label}</RollText>
+              <a key={link.href} href={link.href} className="nav-link">
+                {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-5 mono-label">
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer"><RollText>LinkedIn</RollText></a>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer"><RollText>GitHub</RollText></a>
+          <div className="hidden md:flex items-center gap-1">
+            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="LinkedIn">
+              <LinkedInIcon />
+            </a>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="GitHub">
+              <GitHubIcon />
+            </a>
           </div>
 
           <button
             type="button"
-            className="md:hidden mono-label flex items-center gap-3 h-11"
             onClick={() => setOpen((v) => !v)}
+            className="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5"
+            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={open}
             aria-controls="mobile-menu"
           >
-            {open ? 'Fermer' : 'Menu'}
-            <span className="relative w-6 h-3 block" aria-hidden="true">
-              <span className={`absolute left-0 right-0 h-px bg-current transition-transform duration-500 ${open ? 'top-1.5 rotate-45' : 'top-0'}`} />
-              <span className={`absolute left-0 right-0 h-px bg-current transition-transform duration-500 ${open ? 'top-1.5 -rotate-45' : 'top-3'}`} />
-            </span>
+            <span className={`block w-5 h-px bg-current transition-all duration-300 ${open ? 'rotate-45 translate-y-[7px]' : ''}`} />
+            <span className={`block w-5 h-px bg-current transition-all duration-300 ${open ? 'opacity-0' : ''}`} />
+            <span className={`block w-5 h-px bg-current transition-all duration-300 ${open ? '-rotate-45 -translate-y-[7px]' : ''}`} />
           </button>
         </div>
-      </header>
 
-      <div
-        id="mobile-menu"
-        ref={menu}
-        className="fixed inset-0 z-40 bg-acid text-ink gutter pt-28 pb-10 flex flex-col justify-between md:hidden"
-        style={{ visibility: 'hidden' }}
-        aria-hidden={!open}
-      >
-        <nav className="flex flex-col" aria-label="Navigation mobile">
-          {NAV.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={(e) => goTo(e, link.href)}
-              className="overflow-hidden border-b border-ink/15 py-2"
-              tabIndex={open ? 0 : -1}
-            >
-              <span data-menu-item className="flex items-baseline gap-4">
-                <span className="mono-label">{link.index}</span>
-                <span className="font-display font-bold text-[clamp(2.2rem,10.5vw,3rem)] tracking-tight">{link.label}</span>
-              </span>
-            </a>
-          ))}
-        </nav>
-        <div className="flex gap-6 mono-label">
-          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1}>LinkedIn ↗</a>
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1}>GitHub ↗</a>
+        <div id="mobile-menu" ref={menu} className="md:hidden overflow-hidden h-0">
+          <nav className="flex flex-col pt-2 pb-6" aria-label="Navigation mobile">
+            {NAV.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => goTo(e, link.href)}
+                data-menu-item
+                tabIndex={open ? 0 : -1}
+                className="py-3 text-ink-2 hover:text-ink transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+            <div data-menu-item className="flex gap-2 pt-4 mt-2 border-t border-line">
+              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="LinkedIn" tabIndex={open ? 0 : -1}>
+                <LinkedInIcon className="w-5 h-5" />
+              </a>
+              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="GitHub" tabIndex={open ? 0 : -1}>
+                <GitHubIcon className="w-5 h-5" />
+              </a>
+            </div>
+          </nav>
         </div>
       </div>
-    </>
+    </header>
   )
 }

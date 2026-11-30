@@ -1,9 +1,8 @@
 /*
-  Shaders GLSL de la scène.
-  - Blob : sphère déformée par du bruit simplex, reflets irisés sur les bords
-  - Glow : halo lumineux derrière le blob (faux bloom, très léger)
-  - Particles : poussière qui flotte et réagit au scroll
-  - Plane : image de projet qui suit la souris et se tord selon sa vitesse
+  Shaders GLSL de la scène d'accueil.
+  - Blob : sphère douce déformée par du bruit simplex, dégradé pastel
+    (bleu → violet → rose, les couleurs de l'ancien site) avec un bord nacré
+  - Glow : halo pastel flou derrière le blob
 */
 
 // Simplex noise 3D — Ian McEwan, Ashima Arts (licence MIT)
@@ -72,7 +71,7 @@ varying float vNoise;
 ${simplex}
 
 float displacement(vec3 p){
-  float t = uTime * 0.22;
+  float t = uTime * 0.16;
   vec3 q = p * uFrequency + vec3(uMouse * 0.45, 0.0);
   float n = snoise(q + vec3(t, t * 0.8, -t * 1.1));
   n += 0.35 * snoise(q * 2.3 - vec3(t * 1.6));
@@ -109,9 +108,7 @@ void main(){
 `
 
 export const blobFragment = /* glsl */ `
-uniform float uTime;
 uniform float uOpacity;
-uniform float uHue;
 
 varying vec3 vNormal;
 varying vec3 vView;
@@ -120,29 +117,30 @@ varying float vNoise;
 void main(){
   vec3 normal = normalize(vNormal);
   float facing = max(dot(normal, vView), 0.0);
-  float fresnel = pow(1.0 - facing, 2.2);
+  float fresnel = pow(1.0 - facing, 2.0);
 
-  // Palette irisée : violet → cyan → citron
-  vec3 violet = vec3(0.48, 0.36, 1.0);
-  vec3 cyan   = vec3(0.24, 0.86, 1.0);
-  vec3 lime   = vec3(0.78, 1.0, 0.35);
-  float k = 0.5 + 0.5 * sin(vNoise * 5.0 + fresnel * 3.2 + uHue * 6.2831 + uTime * 0.15);
-  vec3 irid = mix(mix(violet, cyan, smoothstep(0.0, 0.6, k)), lime, smoothstep(0.65, 1.0, k));
+  // Palette pastel de l'ancien site
+  vec3 pink   = vec3(0.976, 0.659, 0.831); // #f9a8d4
+  vec3 violet = vec3(0.769, 0.710, 0.992); // #c4b5fd
+  vec3 blue   = vec3(0.576, 0.773, 0.992); // #93c5fd
+  vec3 cyan   = vec3(0.647, 0.953, 0.988); // #a5f3fc
 
-  vec3 lightDir = normalize(vec3(-0.5, 0.8, 0.6));
-  float diffuse = max(dot(normal, lightDir), 0.0);
-  float spec = pow(max(dot(reflect(-lightDir, normal), vView), 0.0), 48.0);
+  float t = normal.y * 0.5 + 0.5;
+  vec3 color = mix(pink, violet, smoothstep(0.0, 0.55, t));
+  color = mix(color, blue, smoothstep(0.45, 1.0, t));
+  color = mix(color, cyan, smoothstep(0.05, 0.35, vNoise) * 0.4);
 
-  vec3 core = vec3(0.025, 0.025, 0.04);
-  vec3 cool = mix(violet, cyan, 0.45);
-  vec3 color = core + irid * fresnel * 1.35 + cool * diffuse * 0.1 + spec * 0.75;
-  color += cool * smoothstep(0.08, 0.35, vNoise) * 0.16;
+  vec3 lightDir = normalize(vec3(-0.4, 0.8, 0.6));
+  float diffuse = dot(normal, lightDir) * 0.5 + 0.5;
+  float spec = pow(max(dot(reflect(-lightDir, normal), vView), 0.0), 36.0);
+
+  color *= 0.78 + 0.3 * diffuse;
+  color += spec * 0.3;
+  color = mix(color, vec3(1.0), fresnel * 0.6);
 
   gl_FragColor = vec4(color, uOpacity);
 }
 `
-
-/* ---------------------------------- GLOW ---------------------------------- */
 
 export const glowVertex = /* glsl */ `
 varying vec2 vUv;
@@ -158,91 +156,7 @@ uniform vec3 uColor;
 varying vec2 vUv;
 void main(){
   float d = length(vUv - 0.5) * 2.0;
-  float a = pow(smoothstep(1.0, 0.0, d), 2.4);
-  gl_FragColor = vec4(uColor * a, a * uOpacity);
-}
-`
-
-/* -------------------------------- PARTICLES ------------------------------- */
-
-export const particlesVertex = /* glsl */ `
-uniform float uTime;
-uniform float uPixelRatio;
-uniform float uSize;
-uniform float uScroll;
-attribute float aRandom;
-varying float vAlpha;
-
-void main(){
-  vec3 p = position;
-  p.x += sin(uTime * 0.2 + aRandom * 6.2831) * 0.18;
-  p.y += cos(uTime * 0.15 + aRandom * 12.0) * 0.18;
-  // Parallaxe : les particules proches montent plus vite, et bouclent
-  p.y = mod(p.y + uScroll * (0.4 + aRandom * 0.9) + 4.0, 8.0) - 4.0;
-
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * uPixelRatio * (0.4 + aRandom) * (1.0 / -mv.z);
-  vAlpha = 0.25 + 0.75 * aRandom;
-}
-`
-
-export const particlesFragment = /* glsl */ `
-uniform float uOpacity;
-varying float vAlpha;
-void main(){
-  float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.0, d);
-  gl_FragColor = vec4(vec3(0.93, 0.92, 0.89), a * vAlpha * uOpacity);
-}
-`
-
-/* ------------------------------ PROJECT PLANE ----------------------------- */
-
-export const planeVertex = /* glsl */ `
-uniform vec2 uVelocity;
-uniform float uAlpha;
-varying vec2 vUv;
-const float PI = 3.14159265;
-
-void main(){
-  vUv = uv;
-  vec3 p = position;
-  // L'image se courbe dans le sens du mouvement
-  p.x -= sin(uv.y * PI) * uVelocity.x * 0.12;
-  p.y -= sin(uv.x * PI) * uVelocity.y * 0.12;
-  p.z += sin(uv.x * PI) * sin(uv.y * PI) * (1.0 - uAlpha) * 0.4;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-}
-`
-
-export const planeFragment = /* glsl */ `
-uniform sampler2D uTexture;
-uniform float uAlpha;
-uniform vec2 uVelocity;
-uniform float uImageAspect;
-uniform float uPlaneAspect;
-varying vec2 vUv;
-
-void main(){
-  // "object-fit: cover" en shader
-  vec2 ratio = vec2(
-    min(uPlaneAspect / uImageAspect, 1.0),
-    min(uImageAspect / uPlaneAspect, 1.0)
-  );
-  vec2 uv = vUv * ratio + (1.0 - ratio) * 0.5;
-  uv = (uv - 0.5) * mix(0.78, 1.0, uAlpha) + 0.5;
-
-  // Aberration chromatique liée à la vitesse
-  vec2 shift = uVelocity * 0.025;
-  float r = texture2D(uTexture, uv + shift).r;
-  float g = texture2D(uTexture, uv).g;
-  float b = texture2D(uTexture, uv - shift).b;
-
-  // Révélation du bas vers le haut
-  float edge = uAlpha * 1.2;
-  float mask = 1.0 - smoothstep(edge - 0.2, edge, 1.0 - vUv.y);
-
-  gl_FragColor = vec4(vec3(r, g, b), mask * min(uAlpha * 1.5, 1.0));
+  float a = pow(smoothstep(1.0, 0.0, d), 2.0);
+  gl_FragColor = vec4(uColor, a * uOpacity);
 }
 `

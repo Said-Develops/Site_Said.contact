@@ -1,17 +1,15 @@
 /*
   useReveal — animations d'apparition déclarées en HTML via des attributs data-*.
 
-  data-reveal="lines"  → le texte monte ligne par ligne (masqué)
-  data-reveal="words"  → les mots s'allument au fil du scroll
-  data-reveal="fade"   → apparition douce vers le haut
-  data-reveal="rule"   → un trait horizontal qui se dessine
-  data-reveal="clip"   → une image qui se dévoile + léger zoom arrière
-  data-parallax="10"   → décalage vertical (en %) pendant le scroll
+  data-reveal="lines"    → le texte monte ligne par ligne (masqué)
+  data-reveal="fade"     → apparition douce vers le haut (data-delay en secondes)
+  data-reveal="stagger"  → les enfants directs apparaissent les uns après les autres
+  data-parallax="10"     → léger décalage vertical (en %) pendant le scroll
 
   Si le visiteur a activé "réduire les animations", rien n'est animé :
   le contenu reste simplement visible.
 */
-import { gsap, ScrollTrigger, SplitText, useGSAP } from './gsap'
+import { gsap, SplitText, useGSAP } from './gsap'
 
 export function useReveal(scope) {
   useGSAP(
@@ -20,6 +18,7 @@ export function useReveal(scope) {
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const q = gsap.utils.selector(scope)
+        const trigger = (el) => ({ trigger: el, start: 'top 88%', once: true })
 
         q('[data-reveal="lines"]').forEach((el) => {
           SplitText.create(el, {
@@ -29,74 +28,49 @@ export function useReveal(scope) {
             autoSplit: true,
             onSplit: (self) =>
               gsap.from(self.lines, {
-                yPercent: 110,
-                duration: 1.25,
-                stagger: 0.09,
-                ease: 'expo.out',
-                scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+                yPercent: 100,
+                duration: 1,
+                stagger: 0.08,
+                ease: 'power4.out',
+                scrollTrigger: trigger(el),
               }),
           })
         })
 
-        q('[data-reveal="words"]').forEach((el) => {
-          const split = SplitText.create(el, { type: 'words', wordsClass: 'split-word' })
-          gsap.fromTo(
-            split.words,
-            { opacity: 0.12 },
-            {
-              opacity: 1,
-              ease: 'none',
-              stagger: 0.1,
-              scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 50%', scrub: true },
-            }
-          )
-        })
-
         q('[data-reveal="fade"]').forEach((el) => {
           gsap.from(el, {
-            y: 40,
+            y: 30,
             autoAlpha: 0,
-            duration: 1.1,
+            duration: 0.9,
             ease: 'power3.out',
             delay: Number(el.dataset.delay || 0),
-            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+            scrollTrigger: trigger(el),
           })
         })
 
-        q('[data-reveal="rule"]').forEach((el) => {
-          gsap.from(el, {
-            scaleX: 0,
-            transformOrigin: 'left center',
-            duration: 1.6,
-            ease: 'expo.inOut',
-            scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+        q('[data-reveal="stagger"]').forEach((el) => {
+          gsap.from(el.children, {
+            y: 24,
+            autoAlpha: 0,
+            duration: 0.8,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: trigger(el),
           })
-        })
-
-        q('[data-reveal="clip"]').forEach((el) => {
-          const img = el.querySelector('img')
-          const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 85%', once: true } })
-          tl.fromTo(
-            el,
-            { clipPath: 'inset(100% 0% 0% 0%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut' }
-          )
-          if (img) tl.from(img, { scale: 1.35, duration: 2, ease: 'expo.out' }, 0.2)
         })
 
         q('[data-parallax]').forEach((el) => {
+          const amount = Number(el.dataset.parallax)
           gsap.fromTo(
             el,
-            { yPercent: -Number(el.dataset.parallax) },
+            { yPercent: -amount },
             {
-              yPercent: Number(el.dataset.parallax),
+              yPercent: amount,
               ease: 'none',
               scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true },
             }
           )
         })
-
-        ScrollTrigger.refresh()
       })
     },
     { scope }

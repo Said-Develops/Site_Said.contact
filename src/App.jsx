@@ -1,97 +1,48 @@
 /*
   APP — chef d'orchestre.
-  - Préchargement → révélation du site
-  - Scroll fluide (Lenis + GSAP)
-  - Scène WebGL fixée derrière le contenu (chargée en différé)
-  - Curseur personnalisé, grain, puis les sections
+  - Scroll fluide (Lenis + GSAP), sauf si l'utilisateur préfère réduire les animations
+  - Header, puis les sections ; la forme 3D vit dans l'accueil (Hero)
 */
-import { Component, lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ScrollTrigger } from './lib/gsap'
-import { initSmoothScroll, lockScroll } from './lib/scroll'
-import { hasWebGL, isTouch, prefersReducedMotion } from './lib/env'
+import { initSmoothScroll } from './lib/scroll'
+import { prefersReducedMotion } from './lib/env'
 
-import Preloader from './components/Preloader'
-import Cursor from './components/Cursor'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import Hero from './components/sections/Hero'
-import Marquee from './components/ui/Marquee'
 import About from './components/sections/About'
 import Skills from './components/sections/Skills'
 import Parcours from './components/sections/Parcours'
 import Projects from './components/sections/Projects'
 import Contact from './components/sections/Contact'
 
-const Scene = lazy(() => import('./components/canvas/Scene'))
-
-// Si la 3D plante (chunk introuvable après un déploiement, WebGL qui échoue…),
-// on affiche le fond de secours au lieu de casser tout le site.
-class SceneBoundary extends Component {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch(error) {
-    console.error('Scène 3D désactivée :', error)
-  }
-  render() {
-    return this.state.failed ? <div className="bg-fallback" aria-hidden="true" /> : this.props.children
-  }
-}
-
 export default function App() {
-  const [env] = useState(() => ({
-    reduced: prefersReducedMotion(),
-    webgl: hasWebGL(),
-    touch: isTouch(),
-  }))
-  const [ready, setReady] = useState(env.reduced)
+  const [reduced] = useState(prefersReducedMotion)
 
   useEffect(() => {
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
-    window.scrollTo(0, 0)
-    if (!env.reduced) {
-      initSmoothScroll()
-      lockScroll(true)
-    }
+    if (!reduced) initSmoothScroll()
+    // Les images chargées changent la hauteur de la page : on recalcule les déclencheurs
     const refresh = () => ScrollTrigger.refresh()
     window.addEventListener('load', refresh)
     return () => window.removeEventListener('load', refresh)
-  }, [env.reduced])
-
-  useEffect(() => {
-    if (!ready) return
-    lockScroll(false)
-    ScrollTrigger.refresh()
-  }, [ready])
+  }, [reduced])
 
   return (
     <>
       <a href="#about" className="skip-link">Aller au contenu</a>
-
-      {!env.reduced && <Preloader onReveal={() => setReady(true)} />}
-
-      {env.webgl ? (
-        <SceneBoundary>
-          <Suspense fallback={null}>
-            <Scene reduced={env.reduced} touch={env.touch} />
-          </Suspense>
-        </SceneBoundary>
-      ) : (
-        <div className="bg-fallback" aria-hidden="true" />
-      )}
-
-      {!env.touch && !env.reduced && <Cursor />}
-      <div className="grain" aria-hidden="true" />
-
       <Header />
       <main>
-        <Hero ready={ready} />
-        <Marquee />
+        <Hero reduced={reduced} />
+        <div className="divider" />
         <About />
+        <div className="divider" />
         <Skills />
+        <div className="divider" />
         <Parcours />
-        <Projects hoverImages={env.webgl && !env.touch} />
+        <div className="divider" />
+        <Projects />
+        <div className="divider" />
         <Contact />
       </main>
       <Footer />

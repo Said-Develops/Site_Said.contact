@@ -1,51 +1,17 @@
 /*
-  Petits composants réutilisables : texte qui roule, en-tête de section,
-  heure locale, icônes et liens sociaux.
+  Petits composants réutilisables : formes pastel, icônes, liens sociaux.
 */
-import { useEffect, useState } from 'react'
-
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/said-kraimbah-/'
 export const GITHUB_URL = 'https://github.com/Said-Develops'
 
-// Au survol du parent (.roll-trigger) ou de lui-même, le texte "roule" vers le haut
-export function RollText({ children }) {
+// Forme pastel floue en arrière-plan (comme sur l'ancien site)
+export function Blob({ color = 'blue', size = 300, style, parallax = 20 }) {
   return (
-    <span className="roll">
-      <span className="roll-inner">
-        <span>{children}</span>
-        <span aria-hidden="true">{children}</span>
-      </span>
-    </span>
-  )
-}
-
-// (01) Titre ———————————
-export function SectionLabel({ index, children }) {
-  return (
-    <div className="flex items-center gap-4 mono-label mb-10 md:mb-16">
-      <span className="text-acid">({index})</span>
-      <span>{children}</span>
-      <span data-reveal="rule" className="h-px flex-1 bg-bone/15" />
+    // Le conteneur porte la parallaxe (GSAP), l'enfant porte le flottement (CSS)
+    <div aria-hidden="true" data-parallax={parallax} className="absolute pointer-events-none" style={style}>
+      <div className={`blob blob-${color}`} style={{ position: 'relative', width: size, height: size }} />
     </div>
   )
-}
-
-const formatTime = () =>
-  new Intl.DateTimeFormat('fr-FR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    timeZone: 'Europe/Luxembourg',
-  }).format(new Date())
-
-// Heure locale au Luxembourg, en direct
-export function LocalTime() {
-  const [time, setTime] = useState(formatTime)
-  useEffect(() => {
-    const id = setInterval(() => setTime(formatTime()), 1000)
-    return () => clearInterval(id)
-  }, [])
-  return <span className="tabular-nums">{time}</span>
 }
 
 export function LinkedInIcon({ className = 'w-4 h-4' }) {
@@ -66,7 +32,7 @@ export function GitHubIcon({ className = 'w-4 h-4' }) {
 
 export function ArrowIcon({ className = 'w-4 h-4' }) {
   return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M8 7h9v9" />
     </svg>
   )

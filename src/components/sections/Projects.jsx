@@ -1,67 +1,90 @@
 /*
-  PROJECTS — liste éditoriale de projets.
-  Au survol (souris + WebGL), l'image du projet suit le curseur et se déforme
-  selon la vitesse (rendue dans la scène 3D). Sinon : vignette dans la ligne.
+  PROJECTS — grille de cartes avec filtres.
+  Changement de filtre : les cartes réapparaissent en cascade.
   Au clic : fenêtre de détail.
 */
 import { useRef, useState } from 'react'
-import { projects } from '../../data/projects'
-import { setProjectHover } from '../../lib/store'
+import { projects, filterCategories } from '../../data/projects'
+import { gsap, useGSAP } from '../../lib/gsap'
 import { useReveal } from '../../lib/useReveal'
-import { SectionLabel, ArrowIcon } from '../ui/Bits'
+import { prefersReducedMotion } from '../../lib/env'
+import { Blob, ArrowIcon } from '../ui/Bits'
 import ProjectModal from '../ProjectModal'
 
-export default function Projects({ hoverImages }) {
+export default function Projects() {
   const root = useRef(null)
+  const grid = useRef(null)
+  const [filter, setFilter] = useState('all')
   const [selected, setSelected] = useState(null)
+  const firstRender = useRef(true)
   useReveal(root)
 
-  const setHover = (index) => {
-    setProjectHover(hoverImages ? index : -1)
-  }
+  const visible = filter === 'all' ? projects : projects.filter((p) => p.categoryFilter === filter)
 
-  const open = (project) => {
-    setHover(-1)
-    setSelected(project)
-  }
+  // Animation des cartes à chaque changement de filtre (pas au premier rendu)
+  useGSAP(
+    () => {
+      if (firstRender.current) {
+        firstRender.current = false
+        return
+      }
+      if (prefersReducedMotion()) return
+      gsap.fromTo(
+        grid.current.children,
+        { y: 24, autoAlpha: 0, scale: 0.97 },
+        { y: 0, autoAlpha: 1, scale: 1, duration: 0.6, stagger: 0.07, ease: 'power3.out' }
+      )
+    },
+    { scope: grid, dependencies: [filter], revertOnUpdate: false }
+  )
 
   return (
     <section id="projects" ref={root} className="section">
-      <div className="gutter">
-        <SectionLabel index="04">Projets</SectionLabel>
+      <Blob color="cyan" size={380} style={{ bottom: 80, left: -160 }} />
 
-        <h2 data-reveal="lines" className="heading max-w-[14ch] mb-16 md:mb-24">
+      <div className="section-container">
+        <p data-reveal="fade" className="section-title">Projets</p>
+        <h2 data-reveal="lines" className="section-heading max-w-2xl">
           Quelques réalisations récentes.
         </h2>
 
-        <ul className="project-list border-t border-bone/15" onPointerLeave={() => setHover(-1)}>
-          {projects.map((project, i) => (
-            <li key={project.id} data-reveal="fade" className="border-b border-bone/15">
-              <button
-                type="button"
-                className="project-row"
-                data-cursor="view"
-                data-cursor-label="Voir"
-                onPointerEnter={() => setHover(i)}
-                onClick={() => open(project)}
-                aria-haspopup="dialog"
-              >
-                {!hoverImages && (
-                  <span className="block w-full aspect-[16/10] overflow-hidden mb-5 rounded-sm">
-                    <img src={project.image} alt="" className="w-full h-full object-cover" loading="lazy" />
-                  </span>
-                )}
-                <span className="mono-label text-mute w-12 shrink-0">0{i + 1}</span>
-                <span className="project-title">{project.title}</span>
-                <span className="hidden lg:block mono-label text-mute w-56 shrink-0">{project.category}</span>
-                <span className="hidden md:block mono-label text-mute w-12 shrink-0 text-right">{project.year}</span>
-                <span className="project-arrow" aria-hidden="true">
-                  <ArrowIcon className="w-5 h-5" />
-                </span>
-              </button>
-            </li>
+        <div data-reveal="fade" className="flex flex-wrap gap-2 mt-12 mb-12" role="group" aria-label="Filtrer les projets">
+          {filterCategories.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(f.id)}
+              className={`filter-btn ${filter === f.id ? 'active' : ''}`}
+              aria-pressed={filter === f.id}
+            >
+              {f.label}
+            </button>
           ))}
-        </ul>
+        </div>
+
+        <div ref={grid} data-reveal="stagger" className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {visible.map((project) => (
+            <button
+              key={project.id}
+              type="button"
+              className="project-card"
+              onClick={() => setSelected(project)}
+              aria-haspopup="dialog"
+            >
+              <span className="block overflow-hidden">
+                <img src={project.image} alt="" className="project-image" loading="lazy" />
+              </span>
+              <span className="block p-6">
+                <span className="project-category">{project.category}</span>
+                <span className="project-title block text-lg">{project.title}</span>
+                <span className="project-desc">{project.description}</span>
+                <span className="project-more">
+                  Voir le projet <ArrowIcon />
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <ProjectModal project={selected} onClose={() => setSelected(null)} />

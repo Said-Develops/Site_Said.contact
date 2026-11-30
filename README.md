@@ -5,20 +5,17 @@ Portfolio de Said Kraimbah, développeur .NET & React.
 ## Stack
 
 - **Vite + React 19** — application statique déployée sur GitHub Pages (`.github/workflows/deploy.yml`)
-- **three.js + React Three Fiber** — scène WebGL fixée derrière le site (`src/components/canvas/`)
-  - blob irisé déformé par du bruit simplex (shaders GLSL maison), qui réagit à la souris et au scroll
-  - champ de particules en parallaxe
-  - image de projet qui suit le curseur et se tord selon sa vitesse
-- **GSAP** (ScrollTrigger, SplitText) — révélations de texte, section Parcours épinglée en défilement horizontal, marquee piloté par la vitesse du scroll
+- **three.js + React Three Fiber** — forme 3D pastel dans l'accueil (`src/components/canvas/`), shaders GLSL maison :
+  déformation par bruit simplex, suit la souris, rendu mis en pause hors de l'écran
+- **GSAP** (ScrollTrigger, SplitText) — révélation des titres ligne par ligne, apparitions en cascade, frise du parcours qui se dessine au scroll
 - **Lenis** — scroll fluide synchronisé sur l'horloge GSAP
-- **Tailwind CSS 4** — styles, tokens dans `src/index.css`
+- **Tailwind CSS 4** — style clair et glassmorphism, tokens dans `src/index.css`
 
 ## Accessibilité & performance
 
-- La scène 3D est chargée en différé (`React.lazy`) et allégée sur mobile.
-- `prefers-reduced-motion` : pas de préchargement, pas de smooth scroll, contenu affiché sans animation.
-- Sans WebGL : fond en dégradé CSS, vignettes de projets directement dans la liste.
-- Curseur personnalisé uniquement sur les appareils avec souris.
+- La scène 3D est chargée en différé (`React.lazy`) et allégée sur mobile ; si elle échoue, une forme floue en CSS la remplace.
+- `prefers-reduced-motion` : pas de smooth scroll, contenu affiché sans animation.
+- Fenêtre projet : focus piégé, fermeture à Échap, reste de la page inerte.
 
 ## Développement
 
