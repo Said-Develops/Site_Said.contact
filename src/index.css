@@ -179,7 +179,9 @@ html.is-locked {
 }
 .orb-scene {
   position: absolute;
-  inset: 0;
+  /* Canvas twice as large as the shape, centered: the edges of the drawing
+     surface stay far from the shape, which is never cut by a square */
+  inset: -50%;
 }
 .orb-fallback {
   position: absolute;

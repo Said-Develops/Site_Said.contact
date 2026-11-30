@@ -127,9 +127,11 @@ function Blob({ reduced, detail, mode, shift, seed, wrapper }) {
         Math.cos(t * 0.17) * viewport.height * 0.03 +
         clamp(window.scrollY / window.innerHeight, 0, 1) * 0.6
     } else {
-      radius = Math.min(viewport.width, viewport.height) * 0.3
-      baseX = Math.sin(t * 0.32 + seed) * viewport.width * 0.08
-      baseY = Math.cos(t * 0.24 + seed * 1.7) * viewport.height * 0.07
+      // The canvas is twice as large as the shape (see .orb-scene):
+      // the shape takes up the central half and has room to move and swell without being cut
+      radius = Math.min(viewport.width, viewport.height) * 0.15
+      baseX = Math.sin(t * 0.32 + seed) * viewport.width * 0.04
+      baseY = Math.cos(t * 0.24 + seed * 1.7) * viewport.height * 0.035
     }
 
     // Distance from the cursor to the shape → hover
