@@ -63,6 +63,9 @@ uniform float uTime;
 uniform float uDistort;
 uniform float uFrequency;
 uniform vec2 uMouse;
+uniform vec3 uPokeDir;  // direction of the cursor, in the shape's local space
+uniform float uPoke;    // strength of the bulge toward the cursor
+uniform float uRipple;  // ripple after a click
 
 varying vec3 vNormal;
 varying vec3 vView;
@@ -75,7 +78,13 @@ float displacement(vec3 p){
   vec3 q = p * uFrequency + vec3(uMouse * 0.45, 0.0);
   float n = snoise(q + vec3(t, t * 0.8, -t * 1.1));
   n += 0.35 * snoise(q * 2.3 - vec3(t * 1.6));
-  return n * uDistort;
+  float d = n * uDistort;
+  // The shape bulges toward the cursor
+  float facing = max(dot(normalize(p), uPokeDir), 0.0);
+  d += uPoke * pow(facing, 3.0);
+  // Click: a wave that runs across the surface
+  d += uRipple * sin(facing * 14.0 - uTime * 9.0) * 0.08;
+  return d;
 }
 
 vec3 displace(vec3 p){

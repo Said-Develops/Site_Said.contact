@@ -1,9 +1,16 @@
 /*
-  SCENE — forme 3D pastel de l'accueil.
+  SCENE — pastel 3D shape (home page and sections).
 
-  Chargée en différé (React.lazy) : three.js n'alourdit pas le premier affichage.
-  La forme suit doucement la souris, se déforme un peu plus quand on la bouge vite,
-  et s'efface quand on quitte l'accueil (le rendu se met alors en pause).
+  Loaded lazily (React.lazy): three.js doesn't weigh on the first paint.
+  The shape is interactive:
+  - it follows the mouse clearly and is attracted when the cursor gets close
+  - on hover it bulges toward the cursor, deforms more, turns faster
+    and the cursor changes to "grab"
+  - on click (or tap) it "jumps": it swells, a wave runs across its surface
+    and its color shifts
+  Rendering pauses when the shape is off screen.
+  The canvas does not intercept the mouse: hit detection is computed here,
+  so the page behind it stays clickable.
 */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
@@ -11,28 +18,55 @@ import * as THREE from 'three'
 import { gsap } from '../../lib/gsap'
 import { blobVertex, blobFragment, glowVertex, glowFragment } from './shaders'
 
-const { damp, clamp } = THREE.MathUtils
+const { damp, clamp, smoothstep } = THREE.MathUtils
 
-// Position de la souris normalisée (-1 → 1), partagée avec useFrame sans re-render
-function usePointer() {
-  const pointer = useRef({ x: 0, y: 0 })
+// Shared pointer (pixel coordinates + click counter)
+const pointer = { cx: -9999, cy: -9999, clicks: 0, clickX: 0, clickY: 0 }
+let listeners = 0
+const onMove = (e) => {
+  pointer.cx = e.clientX
+  pointer.cy = e.clientY
+}
+const onDown = (e) => {
+  pointer.cx = e.clientX
+  pointer.cy = e.clientY
+  pointer.clickX = e.clientX
+  pointer.clickY = e.clientY
+  pointer.clicks++
+}
+function usePointerListeners() {
   useEffect(() => {
-    const onMove = (e) => {
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1
-      pointer.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
+    if (listeners++ === 0) {
+      window.addEventListener('pointermove', onMove, { passive: true })
+      window.addEventListener('pointerdown', onDown, { passive: true })
     }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
+    return () => {
+      if (--listeners === 0) {
+        window.removeEventListener('pointermove', onMove)
+        window.removeEventListener('pointerdown', onDown)
+      }
+    }
   }, [])
-  return pointer
 }
 
-function Blob({ reduced, detail, pointer, mode, shift, seed }) {
+// "grab" cursor while at least one shape is hovered
+const hovered = new Set()
+function setHovered(id, on) {
+  if (on) hovered.add(id)
+  else hovered.delete(id)
+  document.documentElement.classList.toggle('orb-hot', hovered.size > 0)
+}
+
+const tmpQuat = new THREE.Quaternion()
+const tmpDir = new THREE.Vector3()
+
+function Blob({ reduced, detail, mode, shift, seed, wrapper }) {
   const group = useRef()
   const mesh = useRef()
   const material = useRef()
   const glowMaterial = useRef()
   const { viewport, size } = useThree()
+  const id = useMemo(() => Symbol('orb'), [])
 
   const uniforms = useMemo(
     () => ({
@@ -42,6 +76,9 @@ function Blob({ reduced, detail, pointer, mode, shift, seed }) {
       uMouse: { value: new THREE.Vector2() },
       uOpacity: { value: 0 },
       uShift: { value: shift },
+      uPokeDir: { value: new THREE.Vector3(0, 0, 1) },
+      uPoke: { value: 0 },
+      uRipple: { value: 0 },
     }),
     [shift]
   )
@@ -50,59 +87,115 @@ function Blob({ reduced, detail, pointer, mode, shift, seed }) {
     []
   )
 
-  const state = useRef({ x: 0, y: 0, prevX: 0, prevY: 0, speed: 0, intro: 0 })
+  const state = useRef({
+    x: 0, y: 0, prevX: 0, prevY: 0, speed: 0, intro: 0,
+    hover: 0, pop: 0, spin: 0, spinCur: 0, clicks: 0, isHover: false,
+  })
 
   useEffect(() => {
     gsap.to(state.current, { intro: 1, duration: reduced ? 0 : 2, delay: reduced ? 0 : 0.3, ease: 'expo.out' })
-  }, [reduced])
+    return () => setHovered(id, false)
+  }, [reduced, id])
 
   useFrame((three, delta) => {
     const s = state.current
-    const p = pointer.current
-
-    const speed = clamp((Math.hypot(p.x - s.prevX, p.y - s.prevY) / Math.max(delta, 0.001)) * 0.1, 0, 1)
-    s.prevX = p.x
-    s.prevY = p.y
-    s.speed = damp(s.speed, speed, 3, delta)
-    s.x = damp(s.x, p.x, 2, delta)
-    s.y = damp(s.y, p.y, 2, delta)
-
     const g = group.current
+    const t = reduced ? 0 : three.clock.elapsedTime
+
+    // Pointer → world coordinates (plane z = 0)
+    const rect = wrapper.current.getBoundingClientRect()
+    const mx = ((pointer.cx - rect.left) / rect.width) * 2 - 1
+    const my = -(((pointer.cy - rect.top) / rect.height) * 2 - 1)
+    const wx = (mx * viewport.width) / 2
+    const wy = (my * viewport.height) / 2
+
+    const speed = clamp((Math.hypot(mx - s.prevX, my - s.prevY) / Math.max(delta, 0.001)) * 0.08, 0, 1)
+    s.prevX = mx
+    s.prevY = my
+    s.speed = damp(s.speed, speed, 3, delta)
+    s.x = damp(s.x, clamp(mx, -1.5, 1.5), 3, delta)
+    s.y = damp(s.y, clamp(my, -1.5, 1.5), 3, delta)
+
+    // Base position and size
     const mobile = size.width < 768
+    let baseX, baseY, radius
     if (mode === 'hero') {
-      // Accueil : la forme flotte à droite et remonte un peu au scroll
-      const radius = mobile ? viewport.width * 0.36 : viewport.height * 0.25
-      const baseX = mobile ? viewport.width * 0.18 : viewport.width * 0.26
-      const baseY = mobile ? viewport.height * 0.22 : viewport.height * 0.02
-      const scroll = clamp(window.scrollY / window.innerHeight, 0, 1)
-      const t = reduced ? 0 : three.clock.elapsedTime
-      const wanderX = Math.sin(t * 0.22) * viewport.width * 0.02
-      const wanderY = Math.cos(t * 0.17) * viewport.height * 0.03
-      g.position.x = damp(g.position.x, baseX + wanderX + s.x * 0.12, 2.5, delta)
-      g.position.y = damp(g.position.y, baseY + wanderY + s.y * 0.08 + scroll * 0.6, 2.5, delta)
-      g.scale.setScalar(radius * (0.7 + 0.3 * s.intro))
+      radius = mobile ? viewport.width * 0.36 : viewport.height * 0.25
+      baseX = (mobile ? viewport.width * 0.18 : viewport.width * 0.26) + Math.sin(t * 0.22) * viewport.width * 0.02
+      baseY =
+        (mobile ? viewport.height * 0.22 : viewport.height * 0.02) +
+        Math.cos(t * 0.17) * viewport.height * 0.03 +
+        clamp(window.scrollY / window.innerHeight, 0, 1) * 0.6
     } else {
-      // Sections : la forme remplit son cadre et suit à peine la souris
-      const radius = Math.min(viewport.width, viewport.height) * 0.3
-      // Petite balade lente (courbe de Lissajous), propre à chaque forme via seed
-      const t = reduced ? 0 : three.clock.elapsedTime
-      const wanderX = Math.sin(t * 0.32 + seed) * viewport.width * 0.08
-      const wanderY = Math.cos(t * 0.24 + seed * 1.7) * viewport.height * 0.07
-      g.position.x = damp(g.position.x, wanderX + s.x * 0.06, 2.5, delta)
-      g.position.y = damp(g.position.y, wanderY + s.y * 0.06, 2.5, delta)
-      g.scale.setScalar(radius * (0.7 + 0.3 * s.intro))
+      radius = Math.min(viewport.width, viewport.height) * 0.3
+      baseX = Math.sin(t * 0.32 + seed) * viewport.width * 0.08
+      baseY = Math.cos(t * 0.24 + seed * 1.7) * viewport.height * 0.07
     }
 
-    if (!reduced) mesh.current.rotation.y += delta * 0.05
-    mesh.current.rotation.x = damp(mesh.current.rotation.x, -s.y * 0.3, 2, delta)
-    mesh.current.rotation.z = damp(mesh.current.rotation.z, s.x * 0.2, 2, delta)
+    // Distance from the cursor to the shape → hover
+    const dx = wx - g.position.x
+    const dy = wy - g.position.y
+    const dist = Math.hypot(dx, dy)
+    const r = g.scale.x || radius
+    const near = smoothstep(dist, r * 2.6, r * 0.9) // 0 far away → 1 on the shape
+    const inside = dist < r * 1.05
+    s.hover = damp(s.hover, inside ? 1 : 0, 6, delta)
+    if (inside !== s.isHover) {
+      s.isHover = inside
+      setHovered(id, inside)
+    }
+
+    // Click on the shape → "jump"
+    if (pointer.clicks !== s.clicks) {
+      s.clicks = pointer.clicks
+      const cx = ((pointer.clickX - rect.left) / rect.width) * 2 - 1
+      const cy = -(((pointer.clickY - rect.top) / rect.height) * 2 - 1)
+      const cd = Math.hypot((cx * viewport.width) / 2 - g.position.x, (cy * viewport.height) / 2 - g.position.y)
+      if (cd < r * 1.05 && !reduced) {
+        s.pop = 1
+        s.spin += Math.PI * (0.6 + Math.random() * 0.6) * (Math.random() < 0.5 ? -1 : 1)
+      }
+    }
+    s.pop = damp(s.pop, 0, 2.2, delta)
+
+    // Follows the mouse clearly, and is attracted when the cursor gets close
+    const follow = mode === 'hero' ? 0.12 : 0.1
+    const pull = near * 0.22
+    const maxOffset = r * 0.6
+    const offX = clamp(dx * (follow + pull), -maxOffset, maxOffset)
+    const offY = clamp(dy * (follow + pull), -maxOffset, maxOffset)
+    g.position.x = damp(g.position.x, baseX + offX, 3.5, delta)
+    g.position.y = damp(g.position.y, baseY + offY, 3.5, delta)
+
+    // Size: swells on hover, "jump" on click (slight squash and stretch)
+    const k = radius * (0.7 + 0.3 * s.intro) * (1 + s.hover * 0.08)
+    const jump = Math.sin(s.pop * Math.PI) * 0.22
+    g.scale.set(k * (1 + jump), k * (1 + jump * 0.6), k * (1 + jump))
+
+    // Rotation: turns faster on hover, half-turn on each click
+    const m = mesh.current
+    if (!reduced) m.rotation.y += delta * (0.05 + s.hover * 0.6 + s.speed * 0.4)
+    const prevSpin = s.spinCur
+    s.spinCur = damp(s.spinCur, s.spin, 4, delta)
+    m.rotation.y += s.spinCur - prevSpin
+    m.rotation.x = damp(m.rotation.x, -s.y * 0.45, 3, delta)
+    m.rotation.z = damp(m.rotation.z, s.x * 0.3, 3, delta)
+
+    // Direction of the cursor in the shape's local space (for the bulge)
+    tmpDir.set(dx, dy, r * 1.2).normalize()
+    tmpQuat.copy(m.quaternion).invert()
+    tmpDir.applyQuaternion(tmpQuat)
 
     const u = material.current.uniforms
     u.uTime.value = (reduced ? 6 : three.clock.elapsedTime) + seed
     u.uMouse.value.set(s.x, s.y)
-    u.uDistort.value = 0.16 + s.speed * 0.14
+    u.uPokeDir.value.lerp(tmpDir, 1 - Math.exp(-10 * delta))
+    u.uPoke.value = near * 0.22 + s.hover * 0.12
+    u.uRipple.value = s.pop
+    u.uDistort.value = 0.16 + s.speed * 0.18 + s.hover * 0.12 + s.pop * 0.25
+    u.uShift.value = shift + Math.sin(s.pop * Math.PI) * 0.35
     u.uOpacity.value = s.intro * (mobile && mode === 'hero' ? 0.75 : 1)
-    glowMaterial.current.uniforms.uOpacity.value = s.intro * 0.45
+    glowMaterial.current.uniforms.uOpacity.value = s.intro * (0.45 + s.hover * 0.35 + s.pop * 0.3)
   })
 
   return (
@@ -134,11 +227,11 @@ function Blob({ reduced, detail, pointer, mode, shift, seed }) {
 
 export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed = 0 }) {
   const wrapper = useRef(null)
-  const pointer = usePointer()
   const [visible, setVisible] = useState(true)
   const [mobile] = useState(() => window.innerWidth < 768)
+  usePointerListeners()
 
-  // Pause du rendu quand la forme n'est plus à l'écran
+  // Pause rendering when the shape is no longer on screen
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
     observer.observe(wrapper.current)
@@ -157,10 +250,10 @@ export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed 
         <Blob
           reduced={reduced}
           detail={mobile ? 24 : mode === 'hero' ? 48 : 32}
-          pointer={pointer}
           mode={mode}
           shift={shift}
           seed={seed}
+          wrapper={wrapper}
         />
       </Canvas>
     </div>

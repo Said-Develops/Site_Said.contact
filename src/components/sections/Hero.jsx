@@ -61,7 +61,7 @@ export default function Hero({ reduced }) {
             Passionné par le développement logiciel. Focus clean code, performance et architecture robuste.
           </p>
 
-          <div data-hero-fade className="flex flex-wrap gap-4">
+          <div data-hero-fade className="flex flex-wrap gap-5">
             <Magnetic>
               <a href="#projects" className="btn-primary">Voir mes projets</a>
             </Magnetic>

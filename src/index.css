@@ -832,3 +832,13 @@ html.is-locked {
 @media (prefers-reduced-motion: reduce) {
   .tech-stage-name-inner { animation: none; }
 }
+
+/* Cursor when hovering a 3D shape (see canvas/Scene.jsx) */
+html.orb-hot,
+html.orb-hot body {
+  cursor: grab;
+}
+html.orb-hot:active,
+html.orb-hot body:active {
+  cursor: grabbing;
+}

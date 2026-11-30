@@ -15,10 +15,13 @@ export default function Magnetic({ children, strength = 0.35, className = '' }) 
     const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'expo.out' })
     const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'expo.out' })
 
+    // Displacement capped at 6px: two neighboring buttons can never overlap
+    const MAX = 6
+    const cap = (v) => Math.max(-MAX, Math.min(MAX, v))
     const onMove = (e) => {
       const r = el.getBoundingClientRect()
-      xTo((e.clientX - (r.left + r.width / 2)) * strength)
-      yTo((e.clientY - (r.top + r.height / 2)) * strength)
+      xTo(cap((e.clientX - (r.left + r.width / 2)) * strength))
+      yTo(cap((e.clientY - (r.top + r.height / 2)) * strength))
     }
     const onLeave = () => {
       xTo(0)
