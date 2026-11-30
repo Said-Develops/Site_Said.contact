@@ -10,13 +10,8 @@ import { gsap, useGSAP } from '../../lib/gsap'
 import { useReveal } from '../../lib/useReveal'
 import Orb from '../canvas/Orb'
 
-import csharpLogo from '../../assets/c--4.svg'
-import dotnetLogo from '../../assets/dotnet-tile.svg'
-import reactLogo from '../../assets/react.svg'
-import jsLogo from '../../assets/javascript-logo.svg'
-import dbLogo from '../../assets/database.svg'
-import tsLogo from '../../assets/typescript.svg'
-import expoLogo from '../../assets/expo-logo.svg'
+import { TechIcon } from '../ui/TechIcons'
+import { TECH_ICONS } from '../../data/techIcons'
 
 const SOFT_SKILLS = [
   { name: 'Pédagogie', desc: 'Expliquer simplement les concepts complexes' },
@@ -26,16 +21,9 @@ const SOFT_SKILLS = [
   { name: 'Curiosité', desc: 'Veille technologique et apprentissage continu' },
 ]
 
-const TECHNOLOGIES = [
-  { name: 'C#', logo: csharpLogo },
-  { name: '.NET', logo: dotnetLogo },
-  { name: 'JavaScript', logo: jsLogo },
-  { name: 'TypeScript', logo: tsLogo },
-  { name: 'React', logo: reactLogo },
-  { name: 'React Native', logo: reactLogo },
-  { name: 'Expo', logo: expoLogo },
-  { name: 'SQL', logo: dbLogo },
-]
+const TECHNOLOGIES = ['csharp', 'dotnet', 'javascript', 'typescript', 'react', 'reactnative', 'expo', 'sql'].map(
+  (id) => ({ id, ...TECH_ICONS[id] })
+)
 
 const BAND = TECHNOLOGIES.map((t) => t.name)
 
@@ -102,8 +90,10 @@ export default function Skills() {
         <h3 className="section-subtitle mt-24 md:mt-32">Technologies</h3>
         <ul data-reveal="stagger" className="tech-strip">
           {TECHNOLOGIES.map((tech) => (
-            <li key={tech.name} className="tech-cell">
-              <img src={tech.logo} alt="" className="tech-logo" loading="lazy" />
+            <li key={tech.id} className="tech-cell" style={{ '--brand': tech.brand }}>
+              <span className="tech-badge-icon">
+                <TechIcon id={tech.id} className="tech-logo" />
+              </span>
               <span className="tech-name">{tech.name}</span>
             </li>
           ))}
