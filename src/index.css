@@ -719,3 +719,48 @@ html.is-locked {
 }
 .project-row:hover .project-row-title { color: var(--color-accent); }
 .project-row:hover .project-row-media img { scale: 1.04; }
+
+/* Icônes technos en 3D : le canvas couvre la grille, les icônes plates s'effacent */
+.tech-scene {
+  position: absolute;
+  inset: -40px;
+  z-index: 2;
+  pointer-events: none;
+}
+.tech-strip.is-3d .tech-badge-icon {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
+  position: relative;
+  /* pas de fondu : la pastille disparaît dès que la 3D prend le relais */
+  transition: none;
+}
+.tech-strip.is-3d .tech-badge-icon > svg {
+  opacity: 0;
+}
+/* Ombre portée sous l'icône 3D */
+.tech-strip.is-3d .tech-badge-icon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 58px;
+  height: 10px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(15 23 42 / 0.22), transparent);
+  transition: scale 0.6s var(--ease-smooth), opacity 0.6s;
+}
+@media (hover: hover) {
+  .tech-strip.is-3d .tech-cell:hover .tech-badge-icon {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+  .tech-strip.is-3d .tech-cell:hover .tech-badge-icon::after {
+    scale: 1.4 1;
+    opacity: 0.6;
+  }
+}

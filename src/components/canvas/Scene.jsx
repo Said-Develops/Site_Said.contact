@@ -149,6 +149,7 @@ export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed 
     <div ref={wrapper} className={mode === 'hero' ? 'hero-scene' : 'orb-scene'} aria-hidden="true">
       <Canvas
         frameloop={visible ? 'always' : 'never'}
+        style={{ pointerEvents: 'none' }}
         camera={{ position: [0, 0, 5], fov: 35 }}
         dpr={[1, mobile ? 1.5 : 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}

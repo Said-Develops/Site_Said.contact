@@ -3,12 +3,14 @@
   - Bande typographique géante : les noms des technos défilent avec le scroll
     (deux lignes en sens opposés, une en encre, une en contour)
   - Soft skills en très grand ; au survol une vague pastel traverse la ligne
-  - Technologies en grille ; au survol le logo se soulève et la case se teinte
+  - Technologies : icônes en vraie 3D (voir canvas/TechScene.jsx), icônes plates en repli
 */
-import { useRef } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { gsap, useGSAP } from '../../lib/gsap'
 import { useReveal } from '../../lib/useReveal'
 import Orb from '../canvas/Orb'
+import SafeBoundary from '../ui/SafeBoundary'
+import { hasWebGL, prefersReducedMotion } from '../../lib/env'
 
 import { TechIcon } from '../ui/TechIcons'
 import { TECH_ICONS } from '../../data/techIcons'
@@ -25,10 +27,16 @@ const TECHNOLOGIES = ['csharp', 'dotnet', 'javascript', 'typescript', 'react', '
   (id) => ({ id, ...TECH_ICONS[id] })
 )
 
+const TechScene = lazy(() => import('../canvas/TechScene'))
+
 const BAND = TECHNOLOGIES.map((t) => t.name)
 
 export default function Skills() {
   const root = useRef(null)
+  const techList = useRef(null)
+  const techHover = useRef(-1)
+  const [webgl] = useState(hasWebGL)
+  const [reduced] = useState(prefersReducedMotion)
   useReveal(root)
 
   // Les deux lignes de la bande glissent en sens opposés au fil du scroll
@@ -88,16 +96,30 @@ export default function Skills() {
         </dl>
 
         <h3 className="section-subtitle mt-24 md:mt-32">Technologies</h3>
-        <ul data-reveal="stagger" className="tech-strip">
-          {TECHNOLOGIES.map((tech) => (
-            <li key={tech.id} className="tech-cell" style={{ '--brand': tech.brand }}>
-              <span className="tech-badge-icon">
+        <div className="relative">
+        <ul ref={techList} data-reveal="stagger" className="tech-strip" onPointerLeave={() => (techHover.current = -1)}>
+          {TECHNOLOGIES.map((tech, i) => (
+            <li
+              key={tech.id}
+              className="tech-cell"
+              style={{ '--brand': tech.brand }}
+              onPointerEnter={() => (techHover.current = i)}
+            >
+              <span className="tech-badge-icon" data-tech-anchor>
                 <TechIcon id={tech.id} className="tech-logo" />
               </span>
               <span className="tech-name">{tech.name}</span>
             </li>
           ))}
         </ul>
+        {webgl && (
+          <SafeBoundary>
+            <Suspense fallback={null}>
+              <TechScene icons={TECHNOLOGIES} listRef={techList} hoverRef={techHover} reduced={reduced} />
+            </Suspense>
+          </SafeBoundary>
+        )}
+        </div>
       </div>
     </section>
   )
