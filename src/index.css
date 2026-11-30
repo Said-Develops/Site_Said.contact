@@ -393,23 +393,6 @@ html.is-locked {
 
 /* ----------------------------------------------------- Mouvements réduits */
 
-@media (prefers-reduced-motion: reduce) {
-  /* Seules les animations décoratives en boucle sont coupées :
-     les retours d'état (survol, focus) restent, sans déplacement */
-  .blob,
-  .scroll-hint svg,
-  .pulse-dot::after {
-    animation: none;
-  }
-  .btn-primary:hover,
-  .btn-secondary:hover,
-  .social-icon:hover,
-  .link-card:hover {
-    transform: none;
-    translate: none;
-    padding-left: 4px;
-  }
-}
 
 /* Indice de défilement de l'accueil : glisse doucement, sans rebond */
 .scroll-hint svg {
@@ -489,6 +472,9 @@ html.is-locked {
    Même voix que le titre de l'accueil : grande taille, contraste gris / encre */
 
 .display {
+  /* Section titles always stay above the 3D shapes */
+  position: relative;
+  z-index: 10;
   font-size: clamp(2.6rem, 5.6vw, 5rem);
   font-weight: 600;
   letter-spacing: -0.035em;
@@ -829,9 +815,12 @@ html.is-locked {
 }
 .tech-pill:hover,
 .tech-pill.is-active {
+  /* Brand color darkened with the ink: white text stays readable
+     even on light brands (React cyan, JavaScript yellow) — AA contrast */
+  --pill-bg: color-mix(in srgb, var(--brand) 55%, var(--color-ink));
   color: white;
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--pill-bg);
+  border-color: var(--pill-bg);
   translate: 0 -3px;
   box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--brand) 70%, transparent);
 }
@@ -851,4 +840,22 @@ html.orb-hot body {
 html.orb-hot:active,
 html.orb-hot body:active {
   cursor: grabbing;
+}
+
+/* Reduced motion — kept at the end of the file so it wins over the base rules */
+@media (prefers-reduced-motion: reduce) {
+  /* Seules les animations décoratives en boucle sont coupées :
+     les retours d'état (survol, focus) restent, sans déplacement */
+  .blob,
+  .scroll-hint svg,
+  .pulse-dot::after {
+    animation: none;
+  }
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .social-icon:hover,
+  .tech-pill:hover {
+    transform: none;
+    translate: none;
+  }
 }

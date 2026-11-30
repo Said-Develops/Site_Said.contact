@@ -17,6 +17,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { gsap } from '../../lib/gsap'
 import { blobVertex, blobFragment, glowVertex, glowFragment } from './shaders'
+import { useAdaptiveQuality, dprRange } from './useAdaptiveDpr'
 
 const { damp, clamp, smoothstep } = THREE.MathUtils
 
@@ -60,7 +61,8 @@ function setHovered(id, on) {
 const tmpQuat = new THREE.Quaternion()
 const tmpDir = new THREE.Vector3()
 
-function Blob({ reduced, detail, mode, shift, seed, rectRef }) {
+function Blob({ reduced, detail, mode, shift, seed, rectRef, quality, onQuality }) {
+  useAdaptiveQuality(quality, onQuality)
   const group = useRef()
   const mesh = useRef()
   const material = useRef()
@@ -238,6 +240,9 @@ export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed 
   const [visible, setVisible] = useState(true)
   const [mobile] = useState(() => window.innerWidth < 768)
   const rectRef = useRef({ left: 0, top: 0, width: 1, height: 1 })
+  // Max resolution, lowered automatically if the device struggles (see useAdaptiveDpr)
+  const maxDpr = mode === 'hero' ? (mobile ? 1.25 : 1.5) : 1.25
+  const [quality, setQuality] = useState(1)
   usePointerListeners()
 
   // The canvas position is measured on scroll and resize only,
@@ -283,7 +288,7 @@ export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed 
         style={{ pointerEvents: 'none' }}
         camera={{ position: [0, 0, 5], fov: 35 }}
         // Soft shapes: a moderate resolution is enough and greatly reduces the number of pixels to draw
-        dpr={mode === 'hero' ? [1, mobile ? 1.25 : 1.5] : [1, 1.25]}
+        dpr={dprRange(maxDpr, quality)}
         gl={{ antialias: mode === 'hero', alpha: true, powerPreference: 'high-performance' }}
       >
         <Blob
@@ -293,6 +298,8 @@ export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed 
           shift={shift}
           seed={seed}
           rectRef={rectRef}
+          quality={quality}
+          onQuality={setQuality}
         />
       </Canvas>
     </div>

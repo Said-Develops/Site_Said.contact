@@ -60,10 +60,12 @@ export default function ProjectModal({ project, onClose }) {
       const focusables = panel.current.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')
       const first = focusables[0]
       const last = focusables[focusables.length - 1]
-      if (e.shiftKey && document.activeElement === first) {
+      const active = document.activeElement
+      const outside = ![...focusables].includes(active)
+      if (e.shiftKey && (active === first || outside)) {
         last.focus()
         e.preventDefault()
-      } else if (!e.shiftKey && document.activeElement === last) {
+      } else if (!e.shiftKey && (active === last || outside)) {
         first.focus()
         e.preventDefault()
       }

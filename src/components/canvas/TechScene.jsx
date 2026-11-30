@@ -16,6 +16,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { useAdaptiveQuality, dprRange } from './useAdaptiveDpr'
 
 const { damp, smoothstep } = THREE.MathUtils
 const TAU = Math.PI * 2
@@ -29,7 +30,7 @@ function buildGeometry(icon) {
     .map((d) => `<path d="${d}"/>`)
     .join('')}</svg>`
   const data = new SVGLoader().parse(svg)
-  const shapes = data.paths.flatMap((p) => SVGLoader.createShapes(p))
+  const shapes = data.paths.flatMap((p) => p.toShapes())
   const [, , vw, vh] = icon.viewBox.split(/[\s,]+/).map(Number)
   const s = ICON_SIZE / Math.max(vw, vh)
 
@@ -62,7 +63,8 @@ function angleDelta(a, b) {
   return ((((b - a) % TAU) + TAU + Math.PI) % TAU) - Math.PI
 }
 
-function Ring({ icons, targetRef, onActive, reduced }) {
+function Ring({ icons, targetRef, onActive, reduced, quality, onQuality }) {
+  useAdaptiveQuality(quality, onQuality)
   const group = useRef()
   const meshes = useRef([])
   const materials = useRef([])
@@ -154,6 +156,7 @@ export default function TechScene({ icons, targetRef, onActive, reduced = false 
   const wrapper = useRef(null)
   const envRef = useRef(null)
   const [visible, setVisible] = useState(true)
+  const [quality, setQuality] = useState(1)
 
   useEffect(() => {
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
@@ -171,7 +174,7 @@ export default function TechScene({ icons, targetRef, onActive, reduced = false 
         // r3f sets pointer-events: auto on its container; disable it to let the hover through
         style={{ pointerEvents: 'none' }}
         camera={{ position: [0, 3.2, 10], fov: 30 }}
-        dpr={[1, 1.5]}
+        dpr={dprRange(1.5, quality)}
         gl={{ antialias: true, alpha: true }}
         onCreated={(state) => {
           state.camera.lookAt(0, -0.2, 0)
@@ -180,7 +183,14 @@ export default function TechScene({ icons, targetRef, onActive, reduced = false 
       >
         <ambientLight intensity={0.35} />
         <directionalLight position={[-4, 6, 8]} intensity={1.6} />
-        <Ring icons={icons} targetRef={targetRef} onActive={onActive} reduced={reduced} />
+        <Ring
+          icons={icons}
+          targetRef={targetRef}
+          onActive={onActive}
+          reduced={reduced}
+          quality={quality}
+          onQuality={setQuality}
+        />
       </Canvas>
     </div>
   )

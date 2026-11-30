@@ -5,6 +5,7 @@
 */
 import { useRef } from 'react'
 import { gsap, useGSAP } from '../../lib/gsap'
+import { useReveal } from '../../lib/useReveal'
 import Magnetic from '../ui/Magnetic'
 import { Blob } from '../ui/Bits'
 
@@ -12,6 +13,8 @@ import Orb from '../canvas/Orb'
 
 export default function Hero({ reduced }) {
   const root = useRef(null)
+  // Parallax of the blurred shape (data-parallax)
+  useReveal(root)
 
   useGSAP(
     () => {
