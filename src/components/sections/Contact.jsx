@@ -50,17 +50,17 @@ export default function Contact() {
       <Blob color="cyan" size={300} style={{ bottom: 40, left: -120 }} />
 
       <div className="section-container">
-        <div data-reveal="fade" className="glow-card">
-          <div className="glow-card-inner grid lg:grid-cols-2 gap-12 lg:gap-16 p-7 md:p-12 lg:p-16">
+        <div data-reveal="fade" className="contact-card">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 p-7 md:p-12 lg:p-16">
             <div className="flex flex-col">
-              <SectionHeader index="05" label="Contact">
-                Travaillons <span className="text-gradient">ensemble</span>.
+              <SectionHeader>
+                Travaillons ensemble.
               </SectionHeader>
-              <p className="text-ink-2 text-lg -mt-2">
+              <p className="text-ink-2 text-lg">
                 Un projet en tête ? Une opportunité ? N&apos;hésitez pas à me contacter.
               </p>
 
-              <div data-reveal="stagger" className="space-y-3 mt-10">
+              <div data-reveal="stagger" className="mt-10 border-t border-line">
                 {LINKS.map((link) => (
                   <a
                     key={link.label}
@@ -68,30 +68,22 @@ export default function Contact() {
                     {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     className="link-card"
                   >
-                    <span className="flex items-center gap-4">
-                      <span className="w-10 h-10 rounded-xl grid place-items-center bg-paper-3">
-                        <link.Icon className="w-5 h-5" />
-                      </span>
-                      <span>
-                        <span className="block font-semibold">{link.label}</span>
-                        <span className="block text-sm text-ink-2">{link.hint}</span>
-                      </span>
+                    <span className="flex items-center gap-3">
+                      <link.Icon className="w-5 h-5 text-ink-2" />
+                      <span className="font-semibold">{link.label}</span>
                     </span>
+                    <span className="ml-auto text-sm text-ink-2 hidden sm:block">{link.hint}</span>
                     <ArrowIcon className="w-5 h-5 text-mute" />
                   </a>
                 ))}
                 <a href={cvPdf} download className="link-card">
-                  <span className="flex items-center gap-4">
-                    <span className="w-10 h-10 rounded-xl grid place-items-center bg-paper-3">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <span className="flex items-center gap-3 text-ink-2">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5M12 12v6m0 0-3-3m3 3 3-3" />
                       </svg>
-                    </span>
-                    <span>
-                      <span className="block font-semibold">Mon CV</span>
-                      <span className="block text-sm text-ink-2">Télécharger en PDF</span>
-                    </span>
+                    <span className="font-semibold text-ink">Mon CV</span>
                   </span>
+                  <span className="ml-auto text-sm text-ink-2 hidden sm:block">Télécharger en PDF</span>
                   <ArrowIcon className="w-5 h-5 text-mute" />
                 </a>
               </div>

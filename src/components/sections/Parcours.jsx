@@ -109,8 +109,8 @@ export default function Parcours() {
 
       <div className="section-container">
         <div className="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-8 mb-16 md:mb-20">
-          <SectionHeader index="03" label="Parcours">
-            Mon évolution <span className="text-gradient">professionnelle</span>.
+          <SectionHeader>
+            Mon évolution professionnelle.
           </SectionHeader>
           <div data-reveal="fade" className="lg:mb-6">
             <Magnetic>
@@ -127,7 +127,7 @@ export default function Parcours() {
         <div data-line className="relative">
           {/* Ligne : rail gris + remplissage dégradé piloté par le scroll */}
           <div className="absolute top-0 bottom-0 left-[7px] lg:left-1/2 w-[2px] -translate-x-1/2 bg-line rounded-full" aria-hidden="true">
-            <div data-line-fill className="absolute inset-0 origin-top rounded-full bg-gradient-to-b from-accent via-violet-500 to-pink-400" />
+            <div data-line-fill className="absolute inset-0 origin-top rounded-full bg-accent" />
           </div>
 
           <ol className="space-y-10 lg:space-y-4">
@@ -142,7 +142,7 @@ export default function Parcours() {
                   />
                   <article
                     data-step={left ? 'left' : 'right'}
-                    className={`bento spot p-6 md:p-7 ${left ? 'lg:col-start-1' : 'lg:col-start-2'}`}
+                    className={`bento p-6 md:p-7 ${left ? 'lg:col-start-1' : 'lg:col-start-2'}`}
                   >
                     <div className="flex flex-wrap items-center gap-2 mb-4">
                       <span

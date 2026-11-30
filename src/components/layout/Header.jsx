@@ -142,7 +142,7 @@ export default function Header() {
       <div
         ref={progress}
         aria-hidden="true"
-        className="absolute left-0 right-0 bottom-[-1px] h-[2px] origin-left bg-gradient-to-r from-accent via-violet-500 to-pink-400"
+        className="absolute left-0 right-0 bottom-[-1px] h-[2px] origin-left bg-accent"
         style={{ transform: 'scaleX(0)' }}
       />
     </header>

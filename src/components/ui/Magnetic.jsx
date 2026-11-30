@@ -12,8 +12,8 @@ export default function Magnetic({ children, strength = 0.35, className = '' }) 
     const el = ref.current
     if (!el || isTouch() || prefersReducedMotion()) return
 
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.8, ease: 'elastic.out(1, 0.4)' })
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.8, ease: 'elastic.out(1, 0.4)' })
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'expo.out' })
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'expo.out' })
 
     const onMove = (e) => {
       const r = el.getBoundingClientRect()

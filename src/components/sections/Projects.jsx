@@ -72,8 +72,8 @@ export default function Projects() {
       <Blob color="purple" size={300} style={{ bottom: 200, right: -120 }} />
 
       <div className="section-container">
-        <SectionHeader index="04" label="Projets" className="max-w-3xl">
-          Quelques <span className="text-gradient">réalisations</span> récentes.
+        <SectionHeader className="max-w-3xl">
+          Quelques réalisations récentes.
         </SectionHeader>
 
         <div className="mt-16 md:mt-24 space-y-24 md:space-y-36">
@@ -87,12 +87,9 @@ export default function Projects() {
 
                 <div className={`lg:col-span-5 ${reverse ? 'lg:order-1' : ''}`}>
                   <div data-reveal="stagger">
-                    <div className="flex items-baseline gap-4 mb-4">
-                      <span className="text-5xl md:text-6xl font-semibold text-gradient leading-none">0{i + 1}</span>
-                      <span className="project-category">
-                        {project.category} · {project.year}
-                      </span>
-                    </div>
+                    <p className="project-category mb-3">
+                      {project.category} · {project.year}
+                    </p>
                     <h3 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight">{project.title}</h3>
                     <p className="text-ink-2 mt-4 text-lg">{project.description}</p>
                     <div className="flex flex-wrap gap-2 mt-6">

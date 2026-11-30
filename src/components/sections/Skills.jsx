@@ -43,20 +43,12 @@ const ECOSYSTEM = [
   { name: 'GitHub', logo: githubLogo },
 ]
 
-const ICONS = {
-  lightbulb: 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z',
-  users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
-  compass: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z',
-  list: 'M3 17l2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8',
-  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
-}
-
 const SOFT_SKILLS = [
-  { name: 'Pédagogie', desc: 'Expliquer simplement les concepts complexes', icon: 'lightbulb' },
-  { name: "Travail d'équipe", desc: 'Collaboration et communication efficace', icon: 'users' },
-  { name: 'Autonomie', desc: 'Initiative et gestion de projet indépendante', icon: 'compass' },
-  { name: 'Organisation', desc: 'Rigueur dans la gestion des priorités', icon: 'list' },
-  { name: 'Curiosité', desc: 'Veille technologique et apprentissage continu', icon: 'search' },
+  { name: 'Pédagogie', desc: 'Expliquer simplement les concepts complexes' },
+  { name: "Travail d'équipe", desc: 'Collaboration et communication efficace' },
+  { name: 'Autonomie', desc: 'Initiative et gestion de projet indépendante' },
+  { name: 'Organisation', desc: 'Rigueur dans la gestion des priorités' },
+  { name: 'Curiosité', desc: 'Veille technologique et apprentissage continu' },
 ]
 
 function Marquee({ items, reverse = false }) {
@@ -90,7 +82,7 @@ function TechCard({ tech }) {
 
   return (
     <div className="[perspective:800px]">
-      <div ref={card} onPointerMove={onMove} onPointerLeave={onLeave} className="tech-card spot">
+      <div ref={card} onPointerMove={onMove} onPointerLeave={onLeave} className="tech-card">
         <span
           className={`absolute top-3 right-3 text-[11px] font-medium rounded-full px-2 py-0.5 ${
             tech.level === 'Principal' ? 'bg-accent-light text-accent' : 'bg-paper-3 text-ink-2'
@@ -148,8 +140,8 @@ export default function Skills() {
       <Blob color="blue" size={260} style={{ bottom: 40, right: -80 }} />
 
       <div className="section-container !pb-10">
-        <SectionHeader index="02" label="Compétences" className="max-w-3xl">
-          Les outils et qualités que j&apos;apporte à <span className="text-gradient">chaque projet</span>.
+        <SectionHeader className="max-w-3xl">
+          Les outils et qualités que j&apos;apporte à chaque projet.
         </SectionHeader>
       </div>
 
@@ -166,25 +158,15 @@ export default function Skills() {
           ))}
         </div>
 
-        <h3 className="section-subtitle mt-20">Soft skills</h3>
-        <div data-reveal="stagger" className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {SOFT_SKILLS.map((skill, i) => (
-            <div key={skill.name} className="bento spot p-6 flex flex-col gap-10">
-              <div className="flex items-start justify-between">
-                <span className="w-11 h-11 rounded-xl grid place-items-center bg-accent-light text-accent">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d={ICONS[skill.icon]} />
-                  </svg>
-                </span>
-                <span className="text-3xl font-semibold text-gradient opacity-80">0{i + 1}</span>
-              </div>
-              <div>
-                <h4 className="font-semibold mb-1">{skill.name}</h4>
-                <p className="text-sm text-ink-2">{skill.desc}</p>
-              </div>
+        <h3 className="section-subtitle mt-24">Soft skills</h3>
+        <dl data-reveal="stagger" className="border-t border-line">
+          {SOFT_SKILLS.map((skill) => (
+            <div key={skill.name} className="soft-row">
+              <dt className="text-2xl md:text-3xl font-semibold tracking-tight">{skill.name}</dt>
+              <dd className="text-ink-2 md:text-right">{skill.desc}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
   )

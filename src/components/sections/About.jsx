@@ -32,13 +32,13 @@ export default function About() {
       <Blob color="purple" size={260} style={{ bottom: 40, left: -120 }} />
 
       <div className="section-container">
-        <SectionHeader index="01" label="À propos" className="max-w-3xl">
-          Passionné par le <span className="text-gradient">code propre</span> et les solutions efficaces.
+        <SectionHeader className="max-w-3xl">
+          Passionné par le code propre et les solutions efficaces.
         </SectionHeader>
 
         <div data-reveal="stagger" className="grid md:grid-cols-6 lg:grid-cols-12 gap-4 mt-14">
           {/* Photo */}
-          <div className="bento spot overflow-hidden md:col-span-3 lg:col-span-4 lg:row-span-2 min-h-[380px] relative">
+          <div className="bento overflow-hidden md:col-span-3 lg:col-span-4 lg:row-span-2 min-h-[380px] relative">
             <picture>
               <source srcSet={photoMoiWebP} type="image/webp" />
               <img
@@ -57,7 +57,7 @@ export default function About() {
           </div>
 
           {/* Présentation */}
-          <div className="bento spot p-7 md:p-9 md:col-span-3 lg:col-span-8">
+          <div className="bento p-7 md:p-9 md:col-span-3 lg:col-span-8">
             <p data-reveal="words" className="text-xl md:text-2xl leading-snug font-medium tracking-tight">
               Développeur logiciel spécialisé en C# .NET et React, je m&apos;efforce de créer des applications
               robustes et maintenables. Mon parcours m&apos;a appris la rigueur, l&apos;organisation et
@@ -66,7 +66,7 @@ export default function About() {
           </div>
 
           {/* Statut */}
-          <div className="bento spot p-6 md:col-span-3 lg:col-span-4 flex flex-col justify-between gap-6">
+          <div className="bento p-6 md:col-span-3 lg:col-span-4 flex flex-col justify-between gap-6">
             <span className="inline-flex items-center gap-2 text-sm font-medium text-green-700 bg-green-50 border border-green-100 rounded-full px-3 py-1 self-start">
               <span className="pulse-dot" /> En poste
             </span>
@@ -78,24 +78,21 @@ export default function About() {
           </div>
 
           {/* Localisation */}
-          <div className="bento spot p-6 md:col-span-3 lg:col-span-4 flex flex-col justify-between gap-6 overflow-hidden">
-            <div className="flex items-center justify-between">
-              <svg className="w-6 h-6 text-accent" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21z" />
-                <circle cx="12" cy="9.5" r="2.5" />
-              </svg>
-              <span className="text-3xl font-semibold tracking-tight">
-                <LocalTime />
-              </span>
-            </div>
+          <div className="bento p-6 md:col-span-3 lg:col-span-4 flex flex-col justify-between gap-6 overflow-hidden">
+            <svg className="w-6 h-6 text-accent" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21z" />
+              <circle cx="12" cy="9.5" r="2.5" />
+            </svg>
             <div>
-              <p className="text-sm text-mute">Basé au</p>
-              <p className="font-semibold text-lg leading-tight">Luxembourg</p>
+              <p className="font-semibold text-lg leading-tight">Basé au Luxembourg</p>
+              <p className="text-sm text-ink-2">
+                Il est <LocalTime /> sur place
+              </p>
             </div>
           </div>
 
           {/* Formation */}
-          <div className="bento spot p-6 md:col-span-3 lg:col-span-5 flex flex-col justify-between gap-6">
+          <div className="bento p-6 md:col-span-3 lg:col-span-5 flex flex-col justify-between gap-6">
             <svg className="w-6 h-6 text-accent" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M22 10 12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5" />
             </svg>
@@ -106,7 +103,7 @@ export default function About() {
           </div>
 
           {/* Veille + qualités */}
-          <div className="bento spot p-6 md:col-span-3 lg:col-span-7 flex flex-col justify-between gap-6">
+          <div className="bento p-6 md:col-span-3 lg:col-span-7 flex flex-col justify-between gap-6">
             <p className="text-ink-2">
               Je consacre du temps chaque jour à la veille technologique pour rester à la pointe des bonnes pratiques.
             </p>

@@ -64,10 +64,6 @@ export default function Hero({ reduced }) {
 
       <div className="section-container w-full !py-24">
         <div data-hero-content className="max-w-3xl">
-          <p data-hero-fade className="text-xl mb-6 text-ink-2">
-            Said Kraimbah
-          </p>
-
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.95] mb-8">
             <span className="block overflow-hidden pb-[0.08em]">
               <span data-hero-line className="block">Développeur</span>
@@ -100,7 +96,7 @@ export default function Hero({ reduced }) {
       <a
         href="#about"
         data-hero-fade
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md:block text-ink/40 hover:text-ink/70 transition-colors animate-bounce"
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md:block scroll-hint text-ink/40 hover:text-ink/70 transition-colors"
         aria-label="Défiler vers la suite"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
