@@ -121,10 +121,15 @@ function Blob({ reduced, detail, mode, shift, seed, rectRef }) {
     const mobile = size.width < 768
     let baseX, baseY, radius
     if (mode === 'hero') {
-      radius = mobile ? viewport.width * 0.36 : viewport.height * 0.25
-      baseX = (mobile ? viewport.width * 0.18 : viewport.width * 0.26) + Math.sin(t * 0.22) * viewport.width * 0.02
+      // Portrait screens (phone, tablet): smaller shape, in the top-right corner, above the title
+      const portrait = viewport.width < viewport.height
+      // Landscape: the size also depends on the width so the shape doesn't cover the title on medium screens
+      radius = portrait
+        ? Math.min(viewport.width * 0.24, viewport.height * 0.12)
+        : Math.min(viewport.height * 0.25, viewport.width * 0.15)
+      baseX = (portrait ? viewport.width * 0.26 : viewport.width * 0.3) + Math.sin(t * 0.22) * viewport.width * 0.02
       baseY =
-        (mobile ? viewport.height * 0.22 : viewport.height * 0.02) +
+        (portrait ? viewport.height * 0.25 : viewport.height * 0.02) +
         Math.cos(t * 0.17) * viewport.height * 0.03 +
         clamp(window.scrollY / window.innerHeight, 0, 1) * 0.6
     } else {

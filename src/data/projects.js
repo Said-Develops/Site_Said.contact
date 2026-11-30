@@ -22,16 +22,14 @@
 */
 
 // Import des images (Vite gère les imports d'images)
-import biblioImg from '../assets/biblio-project.png'
 import biblioImg1 from '../assets/biblio-project-1-optimized.webp'
-import biblioImg2 from '../assets/biblio-project-2.png'
-import serveurImg from '../assets/mon_serveur.jpg'
+import biblioImg2 from '../assets/biblio-project-2.webp'
 import serveurCover from '../assets/mon_serveur-cover.webp'
 import serveurImg1 from '../assets/mon_serveur_img1-optimized.webp'
 import serveurImg2 from '../assets/mon_serveur_img2-optimized.webp'
-import veilleImg from '../assets/ma-veille-technologique.jpg'
-import veilleImg1 from '../assets/image_veille_1.jpeg'
-import veilleImg2 from '../assets/image_veille_2.png'
+import veilleImg from '../assets/ma-veille-technologique.webp'
+import veilleImg1 from '../assets/image_veille_1.webp'
+import veilleImg2 from '../assets/image_veille_2.webp'
 
 export const projects = [
   {
@@ -40,8 +38,7 @@ export const projects = [
     category: 'Développement Web',
     categoryFilter: 'web',
     year: '2025',
-    image: biblioImg,
-    cover: biblioImg1,
+    image: biblioImg1,
     description: 'Application web de gestion de bibliothèque avec authentification sécurisée.',
     technologies: ['HTML5', 'CSS3', 'Bootstrap 5', 'PHP', 'MySQL'],
     link: 'https://biblio.ct.ws/',
@@ -77,8 +74,7 @@ export const projects = [
     category: 'Infrastructure & Réseaux',
     categoryFilter: 'autre',
     year: '2024',
-    image: serveurImg,
-    cover: serveurCover,
+    image: serveurCover,
     description: 'Infrastructure personnelle sécurisée avec Docker, Linux et services auto-hébergés.',
     technologies: ['Linux', 'Docker', 'Nginx', 'Apache', 'SSH'],
     images: [serveurImg1, serveurImg2],

@@ -691,11 +691,17 @@ html.is-locked {
   .project-row:hover .project-row-text > * { translate: 18px 0; }
   .project-row:hover .project-row-media { rotate: -2deg; translate: 0 -6px; }
 }
+@media (min-width: 768px) {
+  .project-row {
+    grid-template-columns: 1fr 260px;
+    gap: 36px;
+    align-items: center;
+  }
+}
 @media (min-width: 1024px) {
   .project-row {
     grid-template-columns: 1fr 360px;
     gap: 64px;
-    align-items: center;
     padding: 36px 0;
   }
 }

@@ -23,7 +23,7 @@ export default function About() {
         <div className="grid lg:grid-cols-12 gap-14 lg:gap-10 mt-16 md:mt-24 items-end">
           <div className="lg:col-span-5 relative">
             <Orb size={460} shift={-0.25} seed={3} style={{ top: -110, left: -170 }} />
-            <div data-reveal="fade" className="relative z-10">
+            <div data-reveal="fade" className="relative z-10 max-w-sm mx-auto lg:max-w-none">
               <PortraitCard webp={photoMoiWebP} jpg={photoMoiJpg} alt="Portrait de Said Kraimbah" />
             </div>
           </div>

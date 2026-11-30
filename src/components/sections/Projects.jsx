@@ -79,7 +79,7 @@ export default function Projects() {
                 <span className="project-desc">{project.description}</span>
               </span>
               <span className="project-row-media">
-                <img src={project.cover || project.image} alt="" loading="lazy" />
+                <img src={project.image} alt="" loading="lazy" decoding="async" width="720" height="450" />
               </span>
             </button>
           ))}

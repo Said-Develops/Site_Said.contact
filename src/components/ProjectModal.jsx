@@ -129,7 +129,7 @@ export default function ProjectModal({ project, onClose }) {
           {project.images?.length > 0 && (
             <div className="grid grid-cols-2 gap-4">
               {project.images.map((img, i) => (
-                <img key={i} src={img} alt={`Capture ${i + 1} du projet ${project.title}`} className="rounded-xl w-full" loading="lazy" />
+                <img key={i} src={img} alt={`Capture ${i + 1} du projet ${project.title}`} className="rounded-xl w-full" loading="lazy" decoding="async" />
               ))}
             </div>
           )}

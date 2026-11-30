@@ -122,10 +122,10 @@ export default function Parcours() {
                 </Magnetic>
               </div>
               <Orb
-                size={340}
+                size={300}
                 shift={0.05}
                 seed={11}
-                className="hidden lg:block mt-6 -ml-16"
+                className="hidden lg:block mt-16 -ml-10"
                 style={{ position: 'relative' }}
               />
             </div>

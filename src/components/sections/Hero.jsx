@@ -43,7 +43,7 @@ export default function Hero({ reduced }) {
             Said Kraimbah
           </p>
 
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.95] mb-8">
+          <h1 className="text-[clamp(2.6rem,12.5vw,3rem)] md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.95] mb-8">
             <span className="block overflow-hidden pb-[0.08em]">
               <span data-hero-line className="block">Développeur</span>
             </span>

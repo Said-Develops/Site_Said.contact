@@ -105,7 +105,7 @@ function Ring({ icons, targetRef, onActive, reduced }) {
       if (!m) return
       const a = i * step + s.rot
       const front = Math.cos(a) // 1 = in front, -1 = at the back
-      const k = smoothstep(front, 0.75, 1) // 1 only for the front icon
+      const k = smoothstep(front, 0.93, 1) // 1 only for the front icon (its neighbors stay neutral)
 
       m.position.set(Math.sin(a) * RADIUS_X, Math.sin(t * 1.2 + i) * 0.06 + k * 0.2, Math.cos(a) * RADIUS_Z)
       m.scale.setScalar((0.62 + (front + 1) * 0.1 + k * 0.75) * iconBoost)

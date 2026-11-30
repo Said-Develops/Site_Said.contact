@@ -73,7 +73,7 @@ export default function Header() {
     <header ref={bar} className="glass-nav fixed top-0 inset-x-0 z-50">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex items-center justify-between h-16">
-          <a href="#top" className="font-semibold tracking-wide hover:opacity-70 transition-opacity">
+          <a href="#top" className="font-semibold tracking-wide hover:opacity-70 transition-opacity py-3 -my-3">
             Said Kraimbah
           </a>
 
@@ -102,7 +102,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="md:hidden w-10 h-10 flex flex-col items-center justify-center gap-1.5"
+            className="md:hidden w-11 h-11 -mr-2 flex flex-col items-center justify-center gap-1.5"
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={open}
             aria-controls="mobile-menu"
