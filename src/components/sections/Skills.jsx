@@ -1,6 +1,6 @@
 /*
   SKILLS
-  - Bande typographique géante : les noms des technos défilent avec le scroll
+  - Bande typographique géante : les mots-clés de l'accroche défilent avec le scroll
     (deux lignes en sens opposés, une en encre, une en contour)
   - Soft skills en très grand ; au survol une vague pastel traverse la ligne
   - Technologies : anneau d'icônes 3D (canvas/TechScene.jsx) ; la techno au premier plan
@@ -30,7 +30,8 @@ const TECHNOLOGIES = ['csharp', 'dotnet', 'javascript', 'typescript', 'react', '
 
 const TechScene = lazy(() => import('../canvas/TechScene'))
 
-const BAND = TECHNOLOGIES.map((t) => t.name)
+// Words taken from the site's own copy (home and About), so the technologies aren't repeated
+const BAND = ['Clean code', 'Performance', 'Architecture robuste', 'Domain Driven Design', 'Code maintenable']
 
 export default function Skills() {
   const root = useRef(null)
@@ -64,7 +65,7 @@ export default function Skills() {
         </h2>
       </div>
 
-      {/* Bande typographique (décorative : les technos sont listées plus bas) */}
+      {/* Bande typographique décorative : reprend les mots-clés déjà présents sur le site */}
       <div data-band aria-hidden="true" className="band">
         <div data-band-row="a" className="band-row">
           {[...BAND, ...BAND].map((name, i) => (

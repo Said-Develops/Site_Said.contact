@@ -525,11 +525,12 @@ html.is-locked {
   font-size: clamp(3.5rem, 9vw, 8.5rem);
   font-weight: 700;
   letter-spacing: -0.045em;
-  line-height: 1;
+  line-height: 1.15;
   white-space: nowrap;
   will-change: transform;
 }
-.band-row + .band-row { margin-top: 0.08em; }
+/* Enough spacing so the descenders (p, q, y) don't touch the line below */
+.band-row + .band-row { margin-top: 0.2em; }
 .band-word { color: var(--color-ink); }
 .band-word--ghost {
   color: transparent;
