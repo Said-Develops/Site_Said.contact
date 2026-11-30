@@ -214,8 +214,10 @@ html.is-locked {
   transform-origin: right;
   transition: transform 0.45s var(--ease-smooth);
 }
-.nav-link:hover { color: var(--color-ink); }
-.nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+.nav-link:hover,
+.nav-link.is-active { color: var(--color-ink); }
+.nav-link:hover::after,
+.nav-link.is-active::after { transform: scaleX(1); transform-origin: left; }
 
 .social-icon {
   width: 36px;

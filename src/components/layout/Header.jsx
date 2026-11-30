@@ -19,13 +19,36 @@ const NAV = [
 export default function Header() {
   const bar = useRef(null)
   const menu = useRef(null)
+  const progress = useRef(null)
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState('')
 
   useGSAP(() => {
+    // Ombre sous la barre dès qu'on a commencé à scroller
     ScrollTrigger.create({
       start: 20,
       end: 'max',
       onToggle: (self) => bar.current.classList.toggle('is-scrolled', self.isActive),
+    })
+
+    // Barre de progression de lecture
+    gsap.fromTo(
+      progress.current,
+      { scaleX: 0 },
+      { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } }
+    )
+
+    // Lien du menu correspondant à la section visible
+    NAV.forEach(({ href }) => {
+      const section = document.querySelector(href)
+      if (!section) return
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 50%',
+        end: 'bottom 50%',
+        onToggle: (self) => self.isActive && setActive(href),
+        onLeaveBack: () => href === NAV[0].href && setActive(''),
+      })
     })
   })
 
@@ -56,7 +79,12 @@ export default function Header() {
 
           <nav className="hidden md:flex items-center gap-7" aria-label="Navigation principale">
             {NAV.map((link) => (
-              <a key={link.href} href={link.href} className="nav-link">
+              <a
+                key={link.href}
+                href={link.href}
+                className={`nav-link ${active === link.href ? 'is-active' : ''}`}
+                aria-current={active === link.href ? 'true' : undefined}
+              >
                 {link.label}
               </a>
             ))}
@@ -110,6 +138,13 @@ export default function Header() {
           </nav>
         </div>
       </div>
+
+      <div
+        ref={progress}
+        aria-hidden="true"
+        className="absolute left-0 right-0 bottom-[-1px] h-[2px] origin-left bg-gradient-to-r from-accent via-violet-500 to-pink-400"
+        style={{ transform: 'scaleX(0)' }}
+      />
     </header>
   )
 }
