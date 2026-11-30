@@ -39,17 +39,20 @@ export default function Contact() {
 
   return (
     <section id="contact" ref={root} className="section">
-      <Blob color="purple" size={290} style={{ top: 80, right: -80 }} />
-
       <div className="section-container">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 data-reveal="lines" className="section-heading">Travaillons ensemble.</h2>
-          <p data-reveal="fade" className="text-ink-2 mb-12">
-            Un projet en tête ? Une opportunité ? N&apos;hésitez pas à me contacter.
-          </p>
-        </div>
+        <div className="grid lg:grid-cols-12 gap-14 lg:gap-10 items-start">
+          <div className="lg:col-span-6">
+            <h2 data-reveal="lines" className="display display-xl">
+              Travaillons <span className="text-ink/55">ensemble.</span>
+            </h2>
+            <p data-reveal="fade" className="text-lg md:text-xl text-ink-2 mt-8 max-w-md">
+              Un projet en tête ? Une opportunité ? N&apos;hésitez pas à me contacter.
+            </p>
+          </div>
 
-        <form onSubmit={onSubmit} data-reveal="stagger" className="max-w-xl mx-auto space-y-6">
+          <div className="lg:col-span-5 lg:col-start-8 relative lg:pt-4">
+            <Blob color="purple" size={380} parallax={10} style={{ top: -40, right: -140 }} />
+        <form onSubmit={onSubmit} data-reveal="stagger" className="relative z-10 space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <label htmlFor="name" className="form-label">Nom</label>
@@ -78,6 +81,8 @@ export default function Contact() {
             </p>
           </div>
         </form>
+          </div>
+        </div>
       </div>
     </section>
   )

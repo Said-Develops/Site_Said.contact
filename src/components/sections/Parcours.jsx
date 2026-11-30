@@ -56,12 +56,12 @@ function Timeline({ title, items }) {
     <div>
       <h3 className="section-subtitle">{title}</h3>
       <div className="relative">
-        {/* Trait de progression qui se dessine au scroll */}
+        {/* Rail gris + trait de progression qui se dessine au scroll */}
         <span className="absolute left-0 top-0 bottom-0 w-px bg-line" aria-hidden="true" />
         <span data-progress className="absolute left-0 top-0 bottom-0 w-px bg-accent origin-top" aria-hidden="true" />
-        <div data-reveal="stagger" className="space-y-8">
+        <div className="space-y-12">
           {items.map((item) => (
-            <div key={item.title} className="timeline-item">
+            <div key={item.title} data-reveal="fade" className="timeline-item">
               <span className="timeline-period">{item.period}</span>
               <h4 className="timeline-title">{item.title}</h4>
               <p className="timeline-subtitle">{item.org}</p>
@@ -103,30 +103,33 @@ export default function Parcours() {
 
   return (
     <section id="parcours" ref={root} className="section">
-      <Blob color="blue" size={290} style={{ top: 160, right: -80 }} />
+      <Blob color="blue" size={320} style={{ top: 120, left: -160 }} />
 
       <div className="section-container">
-        <div className="flex flex-col lg:flex-row lg:justify-between lg:items-end gap-8 mb-16">
-          <div>
-            <h2 data-reveal="lines" className="section-heading mb-0">
-              Mon évolution professionnelle.
-            </h2>
+        <div className="grid lg:grid-cols-12 gap-16 lg:gap-10">
+          {/* Colonne fixe pendant que le parcours défile à droite */}
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-32">
+              <h2 data-reveal="lines" className="display display-sm">
+                <span className="text-ink/55">Mon évolution</span> professionnelle.
+              </h2>
+              <div data-reveal="fade" className="mt-10">
+                <Magnetic>
+                  <a href={cvPdf} download className="btn-primary">
+                    Télécharger CV
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />
+                    </svg>
+                  </a>
+                </Magnetic>
+              </div>
+            </div>
           </div>
-          <div data-reveal="fade">
-            <Magnetic>
-              <a href={cvPdf} download className="btn-secondary">
-                Télécharger CV
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />
-                </svg>
-              </a>
-            </Magnetic>
-          </div>
-        </div>
 
-        <div className="grid lg:grid-cols-2 gap-16">
-          <Timeline title="Expériences" items={EXPERIENCES} />
-          <Timeline title="Formations" items={FORMATIONS} />
+          <div className="lg:col-span-6 lg:col-start-7 space-y-20">
+            <Timeline title="Expériences" items={EXPERIENCES} />
+            <Timeline title="Formations" items={FORMATIONS} />
+          </div>
         </div>
       </div>
     </section>

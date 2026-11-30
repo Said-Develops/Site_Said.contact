@@ -1,6 +1,6 @@
 /*
-  SKILLS — soft skills en cartes de verre, technos en tuiles
-  qui s'inclinent légèrement en 3D sous la souris.
+  SKILLS — les soft skills portés par la typographie de l'accueil, en très grand,
+  puis les technologies sur une bande unique séparée par des filets.
 */
 import { useRef } from 'react'
 import { useReveal } from '../../lib/useReveal'
@@ -30,51 +30,38 @@ const TECHNOLOGIES = [
   { name: 'SQL', logo: dbLogo },
 ]
 
-function TechCard({ tech }) {
-  return (
-    <div className="tech-card">
-      <img src={tech.logo} alt="" className="w-12 h-12 object-contain mb-4" loading="lazy" />
-      <h4 className="font-medium text-center">{tech.name}</h4>
-    </div>
-  )
-}
-
 export default function Skills() {
   const root = useRef(null)
   useReveal(root)
 
   return (
     <section id="skills" ref={root} className="section">
-      <Blob color="purple" size={320} style={{ top: -80, left: -160 }} />
-      <Blob color="blue" size={260} style={{ bottom: 40, right: -80 }} />
+      <Blob color="blue" size={360} style={{ top: 280, right: -140 }} />
 
       <div className="section-container">
-        <h2 data-reveal="lines" className="section-heading max-w-2xl">
-          Les outils et qualités que j&apos;apporte à chaque projet.
+        <h2 data-reveal="lines" className="display max-w-4xl">
+          <span className="text-ink/55">Les outils et qualités que</span> j&apos;apporte à chaque projet.
         </h2>
 
-        <div className="grid lg:grid-cols-2 gap-16 mt-16">
-          <div>
-            <h3 className="section-subtitle">Soft skills</h3>
-            <dl data-reveal="stagger" className="border-t border-line">
-              {SOFT_SKILLS.map((skill) => (
-                <div key={skill.name} className="soft-row">
-                  <dt className="font-medium">{skill.name}</dt>
-                  <dd className="text-sm text-ink-2">{skill.desc}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div>
-            <h3 className="section-subtitle">Technologies</h3>
-            <div data-reveal="stagger" className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {TECHNOLOGIES.map((tech) => (
-                <TechCard key={tech.name} tech={tech} />
-              ))}
+        <h3 className="section-subtitle mt-20 md:mt-28">Soft skills</h3>
+        <dl className="border-t border-line">
+          {SOFT_SKILLS.map((skill) => (
+            <div key={skill.name} className="soft-row">
+              <dt data-reveal="lines" className="soft-name">{skill.name}</dt>
+              <dd data-reveal="fade" className="text-ink-2 md:text-lg md:text-right">{skill.desc}</dd>
             </div>
-          </div>
-        </div>
+          ))}
+        </dl>
+
+        <h3 className="section-subtitle mt-24 md:mt-32">Technologies</h3>
+        <ul data-reveal="stagger" className="tech-strip">
+          {TECHNOLOGIES.map((tech) => (
+            <li key={tech.name}>
+              <img src={tech.logo} alt="" className="w-12 h-12 md:w-14 md:h-14 object-contain" loading="lazy" />
+              <span className="font-medium">{tech.name}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

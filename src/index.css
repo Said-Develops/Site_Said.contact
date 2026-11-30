@@ -398,34 +398,9 @@ html.is-locked {
   100% { transform: translateY(8px); opacity: 0; }
 }
 
-
 /* ---------------------------------------------------------------- À propos */
 
-.photo-frame img {
-  border: 6px solid white;
-  box-shadow: 0 0 0 1px var(--color-line), 0 24px 48px -24px rgb(15 23 42 / 0.25);
-}
-
 /* ------------------------------------------------------------- Compétences */
-
-.soft-row {
-  display: grid;
-  gap: 2px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.tech-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 140px;
-  padding: 24px;
-  background: white;
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-}
 
 /* ---------------------------------------------------------------- Parcours */
 
@@ -445,8 +420,8 @@ html.is-locked {
   border: 1.5px solid var(--color-mute);
 }
 .timeline-period { font-size: 14px; color: var(--color-mute); }
-.timeline-title { font-weight: 500; margin-top: 4px; }
-.timeline-subtitle { font-size: 14px; color: var(--color-ink-2); }
+.timeline-title { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin-top: 6px; }
+.timeline-subtitle { font-size: 16px; color: var(--color-ink-2); margin-top: 2px; }
 .timeline-desc { font-size: 14px; color: var(--color-mute); margin-top: 8px; }
 
 /* ----------------------------------------------------------------- Projets */
@@ -470,35 +445,125 @@ html.is-locked {
   color: white;
 }
 
-.project-card {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  text-align: left;
-  background: white;
-  border: 1px solid var(--color-line);
-  border-radius: 20px;
-  overflow: hidden;
-  transition: translate 0.5s var(--ease-smooth), box-shadow 0.5s var(--ease-smooth);
-}
-.project-card:hover {
-  translate: 0 -6px;
-  box-shadow: 0 24px 48px -20px rgb(15 23 42 / 0.2);
-}
-.project-card .project-image {
-  width: 100%;
-  height: 210px;
-  object-fit: cover;
-  transition: scale 0.8s var(--ease-smooth);
-}
-.project-card:hover .project-image { scale: 1.04; }
-.project-title {
-  font-weight: 600;
-  margin: 8px 0;
-  transition: color 0.3s;
-}
-.project-card:hover .project-title { color: var(--color-accent); }
 .project-desc {
-  font-size: 14px;
+  font-size: 16px;
+  max-width: 42ch;
   color: var(--color-ink-2);
 }
+
+/* ------------------------------------------------- Titres de section (display)
+   Même voix que le titre de l'accueil : grande taille, contraste gris / encre */
+
+.display {
+  font-size: clamp(2.6rem, 5.6vw, 5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+.display-sm {
+  font-size: clamp(2.2rem, 3.1vw, 3.25rem);
+}
+.display-xl {
+  font-size: clamp(3rem, 7.5vw, 6rem);
+}
+
+/* ---------------------------------------------------------------- À propos */
+
+.portrait {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--color-paper-3);
+  box-shadow: 0 40px 80px -40px rgb(15 23 42 / 0.35);
+}
+
+/* ------------------------------------------------------------- Compétences */
+
+.soft-row {
+  display: grid;
+  gap: 6px 32px;
+  align-items: baseline;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.soft-name {
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+@media (min-width: 768px) {
+  .soft-row {
+    grid-template-columns: 1.4fr 1fr;
+    padding: 30px 0;
+  }
+}
+
+.tech-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--color-line);
+  border-left: 1px solid var(--color-line);
+}
+.tech-strip li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 12px;
+  border-right: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  background: rgb(255 255 255 / 0.6);
+}
+@media (min-width: 1024px) {
+  .tech-strip { grid-template-columns: repeat(6, 1fr); }
+  .tech-strip li { padding: 44px 12px; }
+}
+
+/* ----------------------------------------------------------------- Projets */
+
+.project-row {
+  display: grid;
+  gap: 24px;
+  width: 100%;
+  padding: 36px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--color-line);
+}
+@media (min-width: 1024px) {
+  .project-row {
+    grid-template-columns: 5fr 7fr;
+    gap: 48px;
+    align-items: center;
+    padding: 48px 0;
+  }
+}
+.project-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.project-row-title {
+  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  transition: color 0.3s;
+}
+.project-row-media {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--color-paper-3);
+  box-shadow: 0 30px 60px -36px rgb(15 23 42 / 0.4);
+}
+.project-row-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.9s var(--ease-smooth);
+}
+.project-row:hover .project-row-title { color: var(--color-accent); }
+.project-row:hover .project-row-media img { scale: 1.04; }

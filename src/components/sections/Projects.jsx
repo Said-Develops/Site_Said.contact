@@ -43,40 +43,43 @@ export default function Projects() {
       <Blob color="cyan" size={380} style={{ bottom: 80, left: -160 }} />
 
       <div className="section-container">
-        <h2 data-reveal="lines" className="section-heading max-w-2xl">
-          Quelques réalisations récentes.
-        </h2>
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10">
+          <h2 data-reveal="lines" className="display max-w-3xl">
+            <span className="text-ink/55">Quelques</span> réalisations récentes.
+          </h2>
 
-        <div data-reveal="fade" className="flex flex-wrap gap-2 mt-12 mb-12" role="group" aria-label="Filtrer les projets">
-          {filterCategories.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id)}
-              className={`filter-btn ${filter === f.id ? 'active' : ''}`}
-              aria-pressed={filter === f.id}
-            >
-              {f.label}
-            </button>
-          ))}
+          <div data-reveal="fade" className="flex flex-wrap gap-2 lg:mb-3" role="group" aria-label="Filtrer les projets">
+            {filterCategories.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilter(f.id)}
+                className={`filter-btn ${filter === f.id ? 'active' : ''}`}
+                aria-pressed={filter === f.id}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div ref={grid} data-reveal="stagger" className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Index éditorial : une rangée par projet, l'image en grand à droite */}
+        <div ref={grid} data-reveal="stagger" className="mt-16 md:mt-20 border-t border-line">
           {visible.map((project) => (
             <button
               key={project.id}
               type="button"
-              className="project-card"
+              className="project-row"
               onClick={() => setSelected(project)}
               aria-haspopup="dialog"
             >
-              <span className="block overflow-hidden">
-                <img src={project.image} alt="" className="project-image" loading="lazy" />
-              </span>
-              <span className="block p-6">
+              <span className="project-row-text">
                 <span className="project-category">{project.category}</span>
-                <span className="project-title block text-lg">{project.title}</span>
+                <span className="project-row-title">{project.title}</span>
                 <span className="project-desc">{project.description}</span>
+              </span>
+              <span className="project-row-media">
+                <img src={project.cover || project.image} alt="" loading="lazy" />
               </span>
             </button>
           ))}
