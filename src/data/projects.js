@@ -24,13 +24,10 @@
 // Import des images (Vite gère les imports d'images)
 import biblioImg from '../assets/biblio-project.png'
 import biblioImg1 from '../assets/biblio-project-1-optimized.webp'
-import biblioImg1Jpg from '../assets/biblio-project-1-optimized.jpg'
 import biblioImg2 from '../assets/biblio-project-2.png'
 import serveurImg from '../assets/mon_serveur.jpg'
 import serveurImg1 from '../assets/mon_serveur_img1-optimized.webp'
-import serveurImg1Jpg from '../assets/mon_serveur_img1-optimized.jpg'
 import serveurImg2 from '../assets/mon_serveur_img2-optimized.webp'
-import serveurImg2Jpg from '../assets/mon_serveur_img2-optimized.jpg'
 import veilleImg from '../assets/ma-veille-technologique.jpg'
 import veilleImg1 from '../assets/image_veille_1.jpeg'
 import veilleImg2 from '../assets/image_veille_2.png'

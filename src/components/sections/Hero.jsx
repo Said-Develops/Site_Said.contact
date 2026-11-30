@@ -1,167 +1,86 @@
 /*
-  HERO - Section d'accueil avec animations d'entrée Framer Motion
-
-  Animation séquencée : les éléments apparaissent les uns après les autres
-  pour créer un effet de "révélation" élégant au chargement de la page.
+  HERO — nom géant qui se révèle lettre par lettre au chargement,
+  puis s'écarte quand on scrolle. Le blob 3D vit derrière (voir Scene.jsx).
 */
+import { useRef } from 'react'
+import { gsap, SplitText, useGSAP } from '../../lib/gsap'
+import { prefersReducedMotion } from '../../lib/env'
+import Magnetic from '../ui/Magnetic'
+import { LocalTime } from '../ui/Bits'
 
-import { motion } from 'framer-motion'
-import AnimatedBlob from '../ui/AnimatedBlob'
+export default function Hero({ ready }) {
+  const root = useRef(null)
 
-function Hero() {
-  // Configuration des animations d'entrée
-  // Chaque élément a un délai différent pour créer une séquence
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        // Les enfants s'animent les uns après les autres
-        staggerChildren: 0.15,
-        delayChildren: 0.2
-      }
-    }
-  }
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return
+      const lines = gsap.utils.toArray('[data-hero-line]')
+      const split = SplitText.create(lines, { type: 'chars', mask: 'chars', charsClass: 'hero-char' })
 
-  const itemVariants = {
-    hidden: {
-      opacity: 0,
-      y: 30
+      gsap.set(split.chars, { yPercent: 115 })
+      gsap.set('[data-hero-fade]', { autoAlpha: 0, y: 24 })
+      if (!ready) return
+
+      gsap
+        .timeline({ delay: 0.1 })
+        .to(split.chars, { yPercent: 0, duration: 1.5, stagger: 0.045, ease: 'expo.out' })
+        .to('[data-hero-fade]', { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.08, ease: 'power3.out' }, 0.6)
+
+      // Au scroll : les deux lignes s'écartent, le contenu s'efface
+      const scrub = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true }
+      gsap.to(lines[0], { xPercent: -18, ease: 'none', scrollTrigger: scrub })
+      gsap.to(lines[1], { xPercent: 12, ease: 'none', scrollTrigger: scrub })
+      gsap.to('[data-hero-content]', { yPercent: -30, autoAlpha: 0, ease: 'none', scrollTrigger: { ...scrub, end: '70% top' } })
     },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: [0.25, 0.1, 0.25, 1] // Courbe fluide
-      }
-    }
-  }
-
-  // Animation spéciale pour le titre principal (plus spectaculaire)
-  const titleVariants = {
-    hidden: {
-      opacity: 0,
-      y: 50
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.25, 0.1, 0.25, 1]
-      }
-    }
-  }
+    { scope: root, dependencies: [ready], revertOnUpdate: true }
+  )
 
   return (
-    <section className="min-h-[90vh] flex items-center relative">
-      {/* Blobs décoratifs avec mouvement fluide */}
-      <AnimatedBlob
-        color="blue"
-        size={288}
-        position={{ top: 80, right: -80 }}
-        delay={0}
-      />
-      <AnimatedBlob
-        color="purple"
-        size={384}
-        position={{ bottom: -80, left: -80 }}
-        delay={2}
-      />
+    <section
+      id="top"
+      ref={root}
+      className="relative z-10 min-h-[100svh] flex flex-col justify-between gutter pt-28 pb-8 overflow-hidden"
+    >
+      <div data-hero-fade className="grid grid-cols-2 md:grid-cols-4 gap-4 mono-label text-bone/70">
+        <span>(Portfolio)</span>
+        <span>Développeur Full Stack</span>
+        <span className="hidden md:block">Basé au Luxembourg</span>
+        <span className="hidden md:block text-right">
+          LUX — <LocalTime />
+        </span>
+      </div>
 
-      <div className="section-container relative z-10">
-        <motion.div
-          className="max-w-3xl"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-                    {/* Intro text */}
-          <motion.p
-            className="text-xl mb-6 opacity-60"
-            variants={itemVariants}
-          >
-            Said Kraimbah
-          </motion.p>
+      <h1 className="font-display font-bold uppercase leading-[0.86] tracking-[-0.045em] text-[clamp(2.6rem,13vw,15rem)] my-10 select-none">
+        <span data-hero-line className="block whitespace-nowrap will-change-transform">Said</span>
+        <span data-hero-line className="block whitespace-nowrap text-right will-change-transform">Kraimbah</span>
+      </h1>
 
+      <div data-hero-content className="grid md:grid-cols-12 gap-8 items-end">
+        <p data-hero-fade className="md:col-span-5 text-lg md:text-xl leading-snug text-bone/75 max-w-md">
+          Développeur spécialisé <span className="text-bone">.NET &amp; React</span>. Passionné par le
+          clean code, la performance et les architectures robustes.
+        </p>
 
-          {/* Main heading - Animation spéciale */}
-          <motion.h1
-            className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.9] mb-8"
-            variants={titleVariants}
-          >
-            Développeur  
-            <motion.span
-              className="opacity-50"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.5 }}
-              transition={{ delay: 0.8, duration: 0.6 }}
-            >
-              {' '}Spécialisé{' '}
-            </motion.span>
-            
-            .NET & React.
-          </motion.h1>
+        <div data-hero-fade className="md:col-span-4 flex flex-wrap gap-3">
+          <Magnetic>
+            <a href="#projects" className="btn btn-solid">
+              <span>Voir mes projets</span>
+            </a>
+          </Magnetic>
+          <Magnetic>
+            <a href="#contact" className="btn">
+              <span>Me contacter</span>
+            </a>
+          </Magnetic>
+        </div>
 
-          {/* Description */}
-          <motion.p
-            className="text-lg md:text-xl max-w-xl mb-12 opacity-70"
-            variants={itemVariants}
-          >
-            Passionné par le développement logiciel. 
-            Focus clean code, performance et architecture robuste.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            className="flex flex-wrap gap-4"
-            variants={itemVariants}
-          >
-            <motion.a
-              href="#projects"
-              className="btn-primary"
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Voir mes projets
-            </motion.a>
-            <motion.a
-              href="#contact"
-              className="btn-secondary"
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Me contacter
-            </motion.a>
-          </motion.div>
-        </motion.div>
-
-        {/* Scroll indicator avec animation de rebond */}
-        <motion.div
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden md:block"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.5 }}
-        >
-          <motion.a
-            href="#about"
-            className="opacity-40 hover:opacity-70 transition-opacity block"
-            animate={{ y: [0, 6, 0] }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
-          </motion.a>
-        </motion.div>
+        <div data-hero-fade className="hidden md:flex md:col-span-3 justify-end">
+          <a href="#about" className="flex items-center gap-3 mono-label text-bone/70" aria-label="Défiler vers la suite">
+            Scroll
+            <span className="scroll-line" aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </section>
   )
 }
-
-export default Hero

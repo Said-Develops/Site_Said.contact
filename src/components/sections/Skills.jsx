@@ -1,12 +1,13 @@
 /*
-  SKILLS - Section Compétences avec animations Framer Motion
+  SKILLS — technos en tuiles qui s'inclinent en 3D sous la souris,
+  soft skills en liste numérotée avec un balayage au survol.
 */
+import { useRef } from 'react'
+import { gsap } from '../../lib/gsap'
+import { isTouch, prefersReducedMotion } from '../../lib/env'
+import { useReveal } from '../../lib/useReveal'
+import { SectionLabel } from '../ui/Bits'
 
-import { motion } from 'framer-motion'
-import FadeIn, { StaggerContainer, StaggerItem } from '../ui/FadeIn'
-import AnimatedBlob from '../ui/AnimatedBlob'
-
-// Import des logos
 import csharpLogo from '../../assets/c--4.svg'
 import dotnetLogo from '../../assets/dotnet-tile.svg'
 import reactLogo from '../../assets/react.svg'
@@ -14,110 +15,88 @@ import jsLogo from '../../assets/javascript-logo.svg'
 import dbLogo from '../../assets/database.svg'
 import tsLogo from '../../assets/typescript.svg'
 
-function Skills() {
-  const softSkills = [
-    { name: 'Pédagogie', desc: 'Expliquer simplement les concepts complexes' },
-    { name: 'Travail d\'équipe', desc: 'Collaboration et communication efficace' },
-    { name: 'Autonomie', desc: 'Initiative et gestion de projet indépendante' },
-    { name: 'Organisation', desc: 'Rigueur dans la gestion des priorités' },
-    { name: 'Curiosité', desc: 'Veille technologique et apprentissage continu' },
-  ]
+const TECHNOLOGIES = [
+  { name: 'C#', logo: csharpLogo, note: 'Langage principal' },
+  { name: '.NET', logo: dotnetLogo, note: 'API, DDD, métier' },
+  { name: 'TypeScript', logo: tsLogo, note: 'Typage du front' },
+  { name: 'React', logo: reactLogo, note: 'Interfaces web' },
+  { name: 'JavaScript', logo: jsLogo, note: 'Web moderne' },
+  { name: 'SQL', logo: dbLogo, note: 'Modélisation & requêtes' },
+]
 
-  const technologies = [
-    { name: 'C#', logo: csharpLogo },
-    { name: '.NET', logo: dotnetLogo },
-    { name: 'JavaScript', logo: jsLogo },
-    { name: 'TypeScript', logo: tsLogo },
-    { name: 'React', logo: reactLogo },
-    { name: 'SQL', logo: dbLogo },
-  ]
+const SOFT_SKILLS = [
+  { name: 'Pédagogie', desc: 'Expliquer simplement les concepts complexes' },
+  { name: "Travail d'équipe", desc: 'Collaboration et communication efficace' },
+  { name: 'Autonomie', desc: 'Initiative et gestion de projet indépendante' },
+  { name: 'Organisation', desc: 'Rigueur dans la gestion des priorités' },
+  { name: 'Curiosité', desc: 'Veille technologique et apprentissage continu' },
+]
+
+function TiltCard({ tech, index }) {
+  const card = useRef(null)
+
+  const onMove = (e) => {
+    if (isTouch() || prefersReducedMotion()) return
+    const r = card.current.getBoundingClientRect()
+    const px = (e.clientX - r.left) / r.width
+    const py = (e.clientY - r.top) / r.height
+    card.current.style.setProperty('--mx', `${px * 100}%`)
+    card.current.style.setProperty('--my', `${py * 100}%`)
+    gsap.to(card.current, { rotateY: (px - 0.5) * 16, rotateX: (0.5 - py) * 16, duration: 0.6, ease: 'power3.out' })
+  }
+  const onLeave = () => gsap.to(card.current, { rotateX: 0, rotateY: 0, duration: 1, ease: 'elastic.out(1, 0.5)' })
 
   return (
-    <section id="skills" className="relative">
-      <div className="divider" />
+    <div data-reveal="fade" data-delay={index * 0.06} className="[perspective:900px]">
+      <div ref={card} onPointerMove={onMove} onPointerLeave={onLeave} className="tilt-card">
+        <span className="mono-label text-mute">0{index + 1}</span>
+        <img src={tech.logo} alt="" className="tilt-logo" loading="lazy" />
+        <div>
+          <h4 className="font-display font-bold text-2xl md:text-3xl tracking-tight">{tech.name}</h4>
+          <p className="mono-label text-mute mt-2">{tech.note}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
 
-      {/* Blob décoratif avec mouvement fluide */}
-      <AnimatedBlob
-        color="purple"
-        size={320}
-        position={{ top: -80, left: -160 }}
-        delay={0.5}
-      />
+export default function Skills() {
+  const root = useRef(null)
+  useReveal(root)
 
-      <div className="section-container">
-        <FadeIn>
-          <p className="section-title">Compétences</p>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <h2 className="section-heading max-w-2xl">
-            Les outils et qualités que j'apporte à chaque projet.
-          </h2>
-        </FadeIn>
+  return (
+    <section id="skills" ref={root} className="section">
+      <div className="gutter">
+        <SectionLabel index="02">Compétences</SectionLabel>
 
-        <div className="grid lg:grid-cols-2 gap-16 relative">
+        <h2 data-reveal="lines" className="heading max-w-[16ch]">
+          Les outils et qualités que j&apos;apporte à chaque projet.
+        </h2>
 
-          {/* Arrière-plans flous statiques pour soft skills */}
-          <div
-            className="absolute -z-10 top-10 left-5 w-48 h-48 bg-gradient-to-br from-blue-400 to-purple-400 rounded-full opacity-30"
-            style={{ filter: 'blur(50px)' }}
-          />
-          <div
-            className="absolute -z-10 bottom-10 left-20 w-40 h-40 bg-gradient-to-br from-cyan-400 to-blue-400 rounded-full opacity-25"
-            style={{ filter: 'blur(50px)' }}
-          />
+        <div className="mt-16 md:mt-24">
+          <h3 className="mono-label text-mute mb-6">Technologies</h3>
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+            {TECHNOLOGIES.map((tech, i) => (
+              <TiltCard key={tech.name} tech={tech} index={i} />
+            ))}
+          </div>
+        </div>
 
-          {/* Soft Skills avec animation en cascade */}
-          <FadeIn direction="left" delay={0.2}>
-            <h3 className="section-subtitle">
-              Soft Skills
-            </h3>
-            <StaggerContainer staggerDelay={0.08} className="space-y-4">
-              {softSkills.map((skill, index) => (
-                <StaggerItem key={index}>
-                  <div className="glass-skill-card">
-                    <h4 className="skill-title font-medium">{skill.name}</h4>
-                    <p className="skill-desc">{skill.desc}</p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </FadeIn>
-
-          {/* Arrière-plans flous statiques pour technologies */}
-          <div
-            className="absolute -z-10 top-10 right-5 w-52 h-52 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full opacity-30"
-            style={{ filter: 'blur(50px)' }}
-          />
-          <div
-            className="absolute -z-10 bottom-10 right-20 w-44 h-44 bg-gradient-to-br from-indigo-400 to-purple-400 rounded-full opacity-25"
-            style={{ filter: 'blur(50px)' }}
-          />
-
-          {/* Technologies en grille avec logos */}
-          <FadeIn direction="right" delay={0.2}>
-            <h3 className="section-subtitle">
-              Technologies
-            </h3>
-            <StaggerContainer staggerDelay={0.05} className="grid grid-cols-3 gap-4">
-              {technologies.map((tech, index) => (
-                <StaggerItem key={index}>
-                  <div className="tech-card group">
-                    <div className="tech-card-glow" />
-                    <img
-                      src={tech.logo}
-                      alt={tech.name}
-                      className="w-16 h-16 object-contain mb-4 relative z-10 transition-transform duration-300 group-hover:scale-110"
-                    />
-                    <h4 className="skill-title text-center font-semibold relative z-10">{tech.name}</h4>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </FadeIn>
+        <div className="mt-24 md:mt-32">
+          <h3 className="mono-label text-mute mb-6">Soft skills</h3>
+          <ul className="border-t border-bone/15">
+            {SOFT_SKILLS.map((skill, i) => (
+              <li key={skill.name} className="skill-row">
+                <span className="mono-label text-mute w-10 shrink-0">0{i + 1}</span>
+                <span data-reveal="lines" className="font-display font-semibold tracking-tight text-[clamp(1.8rem,4.5vw,4rem)] leading-none flex-1">
+                  {skill.name}
+                </span>
+                <span className="hidden md:block max-w-xs text-right text-bone/60">{skill.desc}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
   )
 }
-
-export default Skills

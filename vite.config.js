@@ -5,4 +5,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   base: '/',
+  build: {
+    // three.js est isolé dans un chunk chargé en différé (Scene) : on accepte sa taille
+    chunkSizeWarningLimit: 1000,
+  },
 })

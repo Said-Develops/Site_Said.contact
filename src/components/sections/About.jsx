@@ -1,80 +1,77 @@
 /*
-  ABOUT - Section À propos avec animations Framer Motion
+  ABOUT — grand texte qui "s'allume" mot par mot au scroll,
+  photo qui se dévoile, quelques repères clés.
 */
-
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { useReveal } from '../../lib/useReveal'
+import { SectionLabel } from '../ui/Bits'
 import photoMoiWebP from '../../assets/photo-moi-optimized.webp'
 import photoMoiJpg from '../../assets/photo-moi-optimized.jpg'
-import AnimatedBlob from '../ui/AnimatedBlob'
-import FadeIn from '../ui/FadeIn'
 
-function About() {
+const FACTS = [
+  { label: 'Poste', value: 'Développeur Full Stack — Technology Partner' },
+  { label: 'Formation', value: 'Master Développement Ingénierie Informatique' },
+  { label: 'Stack', value: 'C#, .NET, TypeScript, React, SQL' },
+  { label: 'Lieu', value: 'Luxembourg' },
+]
+
+export default function About() {
+  const root = useRef(null)
+  useReveal(root)
+
   return (
-    <section id="about" className="relative">
-      <div className="divider" />
+    <section id="about" ref={root} className="section">
+      <div className="gutter">
+        <SectionLabel index="01">À propos</SectionLabel>
 
-      {/* Blob décoratif avec mouvement fluide */}
-      <AnimatedBlob
-        color="cyan"
-        size={256}
-        position={{ top: 160, right: 40 }}
-        delay={1}
-      />
+        <p
+          data-reveal="words"
+          className="font-display font-semibold tracking-[-0.03em] leading-[1.05] text-[clamp(1.9rem,4.6vw,4.8rem)] max-w-[20ch] md:max-w-[24ch]"
+        >
+          Développeur logiciel spécialisé en C# .NET et React, je crée des applications robustes et
+          maintenables — avec rigueur, organisation et une communication claire.
+        </p>
 
-      <div className="section-container">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-
-          {/* Image avec animation */}
-          <FadeIn direction="left" className="order-2 lg:order-1 flex justify-center">
-            <motion.div
-              className="photo-container"
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.3 }}
-            >
+        <div className="grid md:grid-cols-12 gap-12 md:gap-8 mt-20 md:mt-32 items-start">
+          <div className="md:col-span-5 lg:col-span-4">
+            <div data-reveal="clip" className="photo-frame overflow-hidden aspect-[4/5]">
               <picture>
                 <source srcSet={photoMoiWebP} type="image/webp" />
-                <motion.img
+                <img
                   src={photoMoiJpg}
-                  alt="Said Kraimbah"
-                  className="w-64 h-64 md:w-80 md:h-80 rounded-full object-cover"
+                  alt="Portrait de Said Kraimbah"
+                  className="w-full h-full object-cover"
                   loading="lazy"
+                  width="800"
+                  height="1012"
                 />
               </picture>
-            </motion.div>
-          </FadeIn>
+            </div>
+          </div>
 
-          {/* Content */}
-          <div className="order-1 lg:order-2">
-            <FadeIn>
-              <p className="section-title">À propos</p>
-            </FadeIn>
-            <FadeIn delay={0.1}>
-              <h2 className="section-heading">
-                Passionné par le code propre et les solutions efficaces.
-              </h2>
-            </FadeIn>
+          <div className="md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-7 flex flex-col gap-12">
+            <div className="space-y-6 text-lg leading-relaxed text-bone/70">
+              <p data-reveal="lines">
+                Mon parcours m&apos;a appris la rigueur, l&apos;organisation et l&apos;importance d&apos;une
+                communication claire dans les projets techniques.
+              </p>
+              <p data-reveal="lines">
+                Je consacre du temps chaque jour à la veille technologique pour rester à la pointe des
+                bonnes pratiques.
+              </p>
+            </div>
 
-            <FadeIn delay={0.2}>
-              <div className="space-y-6 opacity-70">
-                <p>
-                  Développeur logiciel spécialisé en <strong className="opacity-100">C# .NET</strong> et <strong className="opacity-100">React</strong>,
-                  je m'efforce de créer des applications robustes et maintenables.
-                </p>
-                <p>
-                  Mon parcours m'a appris la rigueur, l'organisation et l'importance
-                  de la communication claire dans les projets techniques.
-                </p>
-                <p>
-                  Je consacre du temps chaque jour à la veille technologique
-                  pour rester à la pointe des bonnes pratiques.
-                </p>
-              </div>
-            </FadeIn>
+            <dl className="border-t border-bone/15">
+              {FACTS.map((fact) => (
+                <div key={fact.label} data-reveal="fade" className="grid grid-cols-3 gap-4 py-4 border-b border-bone/15">
+                  <dt className="mono-label text-mute pt-1">{fact.label}</dt>
+                  <dd className="col-span-2">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>
     </section>
   )
 }
-
-export default About
