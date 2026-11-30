@@ -1,123 +1,147 @@
 /*
-  SKILLS - Section Compétences avec animations Framer Motion
+  SKILLS
+  - Bande typographique géante : les mots-clés de l'accroche défilent avec le scroll
+    (deux lignes en sens opposés, une en encre, une en contour)
+  - Soft skills en très grand ; au survol une vague pastel traverse la ligne
+  - Technologies : anneau d'icônes 3D (canvas/TechScene.jsx) ; la techno au premier plan
+    s'affiche en très grand, survoler un nom dans la liste la fait venir devant
 */
+import { lazy, Suspense, useRef, useState } from 'react'
+import { gsap, useGSAP } from '../../lib/gsap'
+import { useReveal } from '../../lib/useReveal'
+import Orb from '../canvas/Orb'
+import SafeBoundary from '../ui/SafeBoundary'
+import { hasWebGL, prefersReducedMotion } from '../../lib/env'
 
-import { motion } from 'framer-motion'
-import FadeIn, { StaggerContainer, StaggerItem } from '../ui/FadeIn'
-import AnimatedBlob from '../ui/AnimatedBlob'
+import { TechIcon } from '../ui/TechIcons'
+import { TECH_ICONS } from '../../data/techIcons'
 
-// Import des logos
-import csharpLogo from '../../assets/c--4.svg'
-import dotnetLogo from '../../assets/dotnet-tile.svg'
-import reactLogo from '../../assets/react.svg'
-import jsLogo from '../../assets/javascript-logo.svg'
-import dbLogo from '../../assets/database.svg'
-import tsLogo from '../../assets/typescript.svg'
+const SOFT_SKILLS = [
+  { name: 'Pédagogie', desc: 'Expliquer simplement les concepts complexes' },
+  { name: "Travail d'équipe", desc: 'Collaboration et communication efficace' },
+  { name: 'Autonomie', desc: 'Initiative et gestion de projet indépendante' },
+  { name: 'Organisation', desc: 'Rigueur dans la gestion des priorités' },
+  { name: 'Curiosité', desc: 'Veille technologique et apprentissage continu' },
+]
 
-function Skills() {
-  const softSkills = [
-    { name: 'Pédagogie', desc: 'Expliquer simplement les concepts complexes' },
-    { name: 'Travail d\'équipe', desc: 'Collaboration et communication efficace' },
-    { name: 'Autonomie', desc: 'Initiative et gestion de projet indépendante' },
-    { name: 'Organisation', desc: 'Rigueur dans la gestion des priorités' },
-    { name: 'Curiosité', desc: 'Veille technologique et apprentissage continu' },
-  ]
+const TECHNOLOGIES = ['csharp', 'dotnet', 'javascript', 'typescript', 'react', 'reactnative', 'expo', 'sql'].map(
+  (id) => ({ id, ...TECH_ICONS[id] })
+)
 
-  const technologies = [
-    { name: 'C#', logo: csharpLogo },
-    { name: '.NET', logo: dotnetLogo },
-    { name: 'JavaScript', logo: jsLogo },
-    { name: 'TypeScript', logo: tsLogo },
-    { name: 'React', logo: reactLogo },
-    { name: 'SQL', logo: dbLogo },
-  ]
+const TechScene = lazy(() => import('../canvas/TechScene'))
+
+// Words taken from the site's own copy (home and About), so the technologies aren't repeated
+const BAND = ['Clean code', 'Performance', 'Architecture robuste', 'Domain Driven Design', 'Code maintenable']
+
+export default function Skills() {
+  const root = useRef(null)
+  const techTarget = useRef(-1)
+  const [active, setActive] = useState(0)
+  const activeTech = TECHNOLOGIES[active]
+  const [webgl] = useState(hasWebGL)
+  const [reduced] = useState(prefersReducedMotion)
+  useReveal(root)
+
+  // Les deux lignes de la bande glissent en sens opposés au fil du scroll
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const scrub = { trigger: '[data-band]', start: 'top bottom', end: 'bottom top', scrub: 0.6 }
+        gsap.fromTo('[data-band-row="a"]', { xPercent: 0 }, { xPercent: -28, ease: 'none', scrollTrigger: scrub })
+        gsap.fromTo('[data-band-row="b"]', { xPercent: -28 }, { xPercent: 0, ease: 'none', scrollTrigger: scrub })
+      })
+    },
+    { scope: root }
+  )
 
   return (
-    <section id="skills" className="relative">
-      <div className="divider" />
+    <section id="skills" ref={root} className="section">
+      <Orb size={400} shift={0.3} seed={7} className="hidden md:block" style={{ top: 40, right: -90 }} />
 
-      {/* Blob décoratif avec mouvement fluide */}
-      <AnimatedBlob
-        color="purple"
-        size={320}
-        position={{ top: -80, left: -160 }}
-        delay={0.5}
-      />
+      <div className="section-container !pb-12">
+        <h2 data-reveal="lines" className="display max-w-4xl">
+          <span className="text-ink/55">Les outils et qualités que</span> j&apos;apporte à chaque projet.
+        </h2>
+      </div>
 
-      <div className="section-container">
-        <FadeIn>
-          <p className="section-title">Compétences</p>
-        </FadeIn>
-        <FadeIn delay={0.1}>
-          <h2 className="section-heading max-w-2xl">
-            Les outils et qualités que j'apporte à chaque projet.
-          </h2>
-        </FadeIn>
-
-        <div className="grid lg:grid-cols-2 gap-16 relative">
-
-          {/* Arrière-plans flous statiques pour soft skills */}
-          <div
-            className="absolute -z-10 top-10 left-5 w-48 h-48 bg-gradient-to-br from-blue-400 to-purple-400 rounded-full opacity-30"
-            style={{ filter: 'blur(50px)' }}
-          />
-          <div
-            className="absolute -z-10 bottom-10 left-20 w-40 h-40 bg-gradient-to-br from-cyan-400 to-blue-400 rounded-full opacity-25"
-            style={{ filter: 'blur(50px)' }}
-          />
-
-          {/* Soft Skills avec animation en cascade */}
-          <FadeIn direction="left" delay={0.2}>
-            <h3 className="section-subtitle">
-              Soft Skills
-            </h3>
-            <StaggerContainer staggerDelay={0.08} className="space-y-4">
-              {softSkills.map((skill, index) => (
-                <StaggerItem key={index}>
-                  <div className="glass-skill-card">
-                    <h4 className="skill-title font-medium">{skill.name}</h4>
-                    <p className="skill-desc">{skill.desc}</p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </FadeIn>
-
-          {/* Arrière-plans flous statiques pour technologies */}
-          <div
-            className="absolute -z-10 top-10 right-5 w-52 h-52 bg-gradient-to-br from-purple-400 to-pink-400 rounded-full opacity-30"
-            style={{ filter: 'blur(50px)' }}
-          />
-          <div
-            className="absolute -z-10 bottom-10 right-20 w-44 h-44 bg-gradient-to-br from-indigo-400 to-purple-400 rounded-full opacity-25"
-            style={{ filter: 'blur(50px)' }}
-          />
-
-          {/* Technologies en grille avec logos */}
-          <FadeIn direction="right" delay={0.2}>
-            <h3 className="section-subtitle">
-              Technologies
-            </h3>
-            <StaggerContainer staggerDelay={0.05} className="grid grid-cols-3 gap-4">
-              {technologies.map((tech, index) => (
-                <StaggerItem key={index}>
-                  <div className="tech-card group">
-                    <div className="tech-card-glow" />
-                    <img
-                      src={tech.logo}
-                      alt={tech.name}
-                      className="w-16 h-16 object-contain mb-4 relative z-10 transition-transform duration-300 group-hover:scale-110"
-                    />
-                    <h4 className="skill-title text-center font-semibold relative z-10">{tech.name}</h4>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </FadeIn>
+      {/* Bande typographique décorative : reprend les mots-clés déjà présents sur le site */}
+      <div data-band aria-hidden="true" className="band">
+        <div data-band-row="a" className="band-row">
+          {[...BAND, ...BAND].map((name, i) => (
+            <span key={i} className={i % 2 ? 'band-word band-word--ghost' : 'band-word'}>
+              {name}
+            </span>
+          ))}
         </div>
+        <div data-band-row="b" className="band-row">
+          {[...BAND, ...BAND].reverse().map((name, i) => (
+            <span key={i} className={i % 2 ? 'band-word' : 'band-word band-word--ghost'}>
+              {name}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="section-container !pt-12">
+        <h3 className="section-subtitle">Soft skills</h3>
+        <dl className="border-t border-line">
+          {SOFT_SKILLS.map((skill) => (
+            <div key={skill.name} className="soft-row">
+              <dt data-reveal="lines" className="soft-name">
+                {skill.name}
+              </dt>
+              <dd data-reveal="fade" className="soft-desc">
+                {skill.desc}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <h3 className="section-subtitle mt-24 md:mt-32">Technologies</h3>
+      </div>
+
+      {/* Scène : anneau d'icônes 3D, nom de la techno au premier plan en très grand */}
+      <div className={`tech-stage ${webgl ? '' : 'tech-stage--flat'}`} style={{ '--brand': activeTech.brand }}>
+        <div className="tech-stage-canvas">
+        {webgl && (
+          <SafeBoundary>
+            <Suspense fallback={null}>
+              <TechScene icons={TECHNOLOGIES} targetRef={techTarget} onActive={setActive} reduced={reduced} />
+            </Suspense>
+          </SafeBoundary>
+        )}
+        </div>
+        <p className="tech-stage-name" aria-live="polite">
+          <span key={activeTech.id} className="tech-stage-name-inner">
+            {activeTech.name}
+          </span>
+        </p>
+      </div>
+
+      <div className="section-container !pt-10">
+        <ul className="tech-names" onPointerLeave={() => (techTarget.current = -1)}>
+          {TECHNOLOGIES.map((tech, i) => (
+            <li key={tech.id}>
+              <button
+                type="button"
+                className={`tech-pill ${i === active ? 'is-active' : ''}`}
+                style={{ '--brand': tech.brand }}
+                onPointerEnter={() => (techTarget.current = i)}
+                onFocus={() => (techTarget.current = i)}
+                onBlur={() => (techTarget.current = -1)}
+                onClick={() => {
+                  techTarget.current = i
+                  setActive(i)
+                }}
+              >
+                <TechIcon id={tech.id} className="tech-pill-icon" />
+                {tech.name}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
 }
-
-export default Skills

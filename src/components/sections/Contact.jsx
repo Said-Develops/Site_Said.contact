@@ -1,159 +1,95 @@
 /*
-  CONTACT - Section formulaire avec animations Framer Motion
+  CONTACT — formulaire en verre dépoli, envoyé via Formspree.
 */
+import { useRef, useState } from 'react'
+import { useReveal } from '../../lib/useReveal'
+import Magnetic from '../ui/Magnetic'
+import Orb from '../canvas/Orb'
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import FadeIn from '../ui/FadeIn'
-import AnimatedBlob from '../ui/AnimatedBlob'
+const FORMSPREE_URL = 'https://formspree.io/f/xeojbnbw'
 
-function Contact() {
-  const [formData, setFormData] = useState({ nom: '', email: '', message: '' })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
+export default function Contact() {
+  const root = useRef(null)
+  const [form, setForm] = useState({ nom: '', email: '', message: '' })
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  useReveal(root)
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
-  }
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const handleSubmit = async (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
-    setIsSubmitting(true)
-
+    setStatus('sending')
     try {
-      await fetch('https://formspree.io/f/xeojbnbw', {
+      const res = await fetch(FORMSPREE_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(form),
       })
-      setFormData({ nom: '', email: '', message: '' })
-      setIsSubmitted(true)
-      setTimeout(() => setIsSubmitted(false), 3000)
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      setForm({ nom: '', email: '', message: '' })
+      setStatus('sent')
+      setTimeout(() => setStatus('idle'), 4000)
     } catch (error) {
       console.error('Erreur:', error)
+      setStatus('error')
     }
-    setIsSubmitting(false)
   }
 
+  const label = { idle: 'Envoyer', sending: 'Envoi…', sent: 'Envoyé !', error: 'Réessayer' }[status]
+
   return (
-    <section id="contact" className="relative">
-      <div className="divider" />
-
-      {/* Blob décoratif avec mouvement fluide */}
-      <AnimatedBlob
-        color="purple"
-        size={288}
-        position={{ top: 80, right: -80 }}
-        delay={2.5}
-      />
-
+    <section id="contact" ref={root} className="section">
       <div className="section-container">
-        <div className="max-w-2xl mx-auto text-center">
-          <FadeIn>
-            <p className="section-title">Contact</p>
-          </FadeIn>
-          <FadeIn delay={0.1}>
-            <h2 className="section-heading">
-              Travaillons ensemble.
+        <div className="grid lg:grid-cols-12 gap-14 lg:gap-10 items-start">
+          <div className="lg:col-span-6">
+            <h2 data-reveal="lines" className="display display-xl">
+              Travaillons <span className="text-ink/55">ensemble.</span>
             </h2>
-          </FadeIn>
-          <FadeIn delay={0.2}>
-            <p className="text-secondary mb-12">
-              Un projet en tête ? Une opportunité ? N'hésitez pas à me contacter.
+            <p data-reveal="fade" className="text-lg md:text-xl text-ink-2 mt-8 max-w-md">
+              Un projet en tête ? Une opportunité ? N&apos;hésitez pas à me contacter.
             </p>
-          </FadeIn>
-        </div>
+            <Orb
+              size={300}
+              shift={-0.1}
+              seed={5}
+              className="hidden lg:block mt-4 -ml-10"
+              style={{ position: 'relative' }}
+            />
+          </div>
 
-        <FadeIn delay={0.3}>
-          <form
-            onSubmit={handleSubmit}
-            className="max-w-xl mx-auto space-y-6"
-          >
-            <div className="grid md:grid-cols-2 gap-6">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.4, duration: 0.4 }}
-              >
-                <label htmlFor="name" className="form-label">
-                  Nom
-                </label>
-                <motion.input
-                  type="text"
-                  id="name"
-                  name="nom"
-                  value={formData.nom}
-                  onChange={handleChange}
-                  required
-                  placeholder="Votre nom"
-                  className="glass-input"
-                  whileFocus={{ scale: 1.01, borderColor: 'var(--accent)' }}
-                />
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.5, duration: 0.4 }}
-              >
-                <label htmlFor="email" className="form-label">
-                  Email
-                </label>
-                <motion.input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  placeholder="votre@email.com"
-                  className="glass-input"
-                  whileFocus={{ scale: 1.01, borderColor: 'var(--accent)' }}
-                />
-              </motion.div>
+          <div className="lg:col-span-5 lg:col-start-8 relative lg:pt-4">
+        <form onSubmit={onSubmit} data-reveal="stagger" className="relative z-10 space-y-6">
+          <div className="grid md:grid-cols-2 gap-6">
+            <div>
+              <label htmlFor="name" className="form-label">Nom</label>
+              <input id="name" type="text" name="nom" value={form.nom} onChange={onChange} required placeholder="Votre nom" autoComplete="name" className="glass-input" />
             </div>
+            <div>
+              <label htmlFor="email" className="form-label">Email</label>
+              <input id="email" type="email" name="email" value={form.email} onChange={onChange} required placeholder="votre@email.com" autoComplete="email" className="glass-input" />
+            </div>
+          </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.6, duration: 0.4 }}
-            >
-              <label htmlFor="message" className="form-label">
-                Message
-              </label>
-              <motion.textarea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                rows={5}
-                required
-                placeholder="Décrivez votre projet..."
-                className="glass-input resize-none"
-                whileFocus={{ scale: 1.01, borderColor: 'var(--accent)' }}
-              />
-            </motion.div>
+          <div>
+            <label htmlFor="message" className="form-label">Message</label>
+            <textarea id="message" name="message" value={form.message} onChange={onChange} rows={5} required placeholder="Décrivez votre projet..." className="glass-input resize-none" />
+          </div>
 
-            <motion.button
-              type="submit"
-              className="btn-primary w-full btn-animated"
-              disabled={isSubmitting}
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.7, duration: 0.4 }}
-            >
-              {isSubmitting ? 'Envoi...' : isSubmitted ? 'Envoyé !' : 'Envoyer'}
-            </motion.button>
-          </form>
-        </FadeIn>
+          <div>
+            <Magnetic strength={0.12} className="w-full">
+              <button type="submit" className="btn-primary w-full" disabled={status === 'sending'}>
+                {label}
+              </button>
+            </Magnetic>
+            <p role="status" className="text-sm text-center mt-4 text-ink-2 min-h-5">
+              {status === 'error' && "L'envoi a échoué. Vous pouvez aussi me joindre sur LinkedIn."}
+              {status === 'sent' && 'Merci, je vous réponds rapidement.'}
+            </p>
+          </div>
+        </form>
+          </div>
+        </div>
       </div>
     </section>
   )
 }
-
-export default Contact

@@ -1,167 +1,90 @@
 /*
-  HERO - Section d'accueil avec animations d'entrée Framer Motion
-
-  Animation séquencée : les éléments apparaissent les uns après les autres
-  pour créer un effet de "révélation" élégant au chargement de la page.
+  HERO — accueil.
+  Le titre se révèle ligne par ligne, la forme 3D pastel flotte à droite
+  et suit doucement la souris. Au scroll, le contenu remonte légèrement.
 */
+import { useRef } from 'react'
+import { gsap, useGSAP } from '../../lib/gsap'
+import { useReveal } from '../../lib/useReveal'
+import Magnetic from '../ui/Magnetic'
+import { Blob } from '../ui/Bits'
 
-import { motion } from 'framer-motion'
-import AnimatedBlob from '../ui/AnimatedBlob'
+import Orb from '../canvas/Orb'
 
-function Hero() {
-  // Configuration des animations d'entrée
-  // Chaque élément a un délai différent pour créer une séquence
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        // Les enfants s'animent les uns après les autres
-        staggerChildren: 0.15,
-        delayChildren: 0.2
-      }
-    }
-  }
+export default function Hero({ reduced }) {
+  const root = useRef(null)
+  // Parallax of the blurred shape (data-parallax)
+  useReveal(root)
 
-  const itemVariants = {
-    hidden: {
-      opacity: 0,
-      y: 30
+  useGSAP(
+    () => {
+      if (reduced) return
+      gsap
+        .timeline({ delay: 0.15 })
+        .from('[data-hero-line]', { yPercent: 105, duration: 1.1, stagger: 0.1, ease: 'power4.out' })
+        .from('[data-hero-fade]', { y: 20, autoAlpha: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.4)
+
+      gsap.to('[data-hero-content]', {
+        yPercent: -12,
+        autoAlpha: 0.2,
+        ease: 'none',
+        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+      })
     },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: [0.25, 0.1, 0.25, 1] // Courbe fluide
-      }
-    }
-  }
-
-  // Animation spéciale pour le titre principal (plus spectaculaire)
-  const titleVariants = {
-    hidden: {
-      opacity: 0,
-      y: 50
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.25, 0.1, 0.25, 1]
-      }
-    }
-  }
+    { scope: root }
+  )
 
   return (
-    <section className="min-h-[90vh] flex items-center relative">
-      {/* Blobs décoratifs avec mouvement fluide */}
-      <AnimatedBlob
-        color="blue"
-        size={288}
-        position={{ top: 80, right: -80 }}
-        delay={0}
-      />
-      <AnimatedBlob
-        color="purple"
-        size={384}
-        position={{ bottom: -80, left: -80 }}
-        delay={2}
-      />
+    <section id="top" ref={root} className="relative min-h-[100svh] flex items-center overflow-hidden pt-16">
+      <Blob color="purple" size={380} style={{ bottom: -120, left: -140 }} />
 
-      <div className="section-container relative z-10">
-        <motion.div
-          className="max-w-3xl"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-                    {/* Intro text */}
-          <motion.p
-            className="text-xl mb-6 opacity-60"
-            variants={itemVariants}
-          >
+      <Orb mode="hero" />
+
+      <div className="section-container w-full !py-24">
+        <div data-hero-content className="max-w-3xl">
+          <p data-hero-fade className="text-xl mb-6 text-ink-2">
             Said Kraimbah
-          </motion.p>
+          </p>
 
+          <h1 className="text-[clamp(2.6rem,12.5vw,3rem)] md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.95] mb-8">
+            <span className="block overflow-hidden pb-[0.08em]">
+              <span data-hero-line className="block">Développeur</span>
+            </span>
+            <span className="block overflow-hidden pb-[0.08em]">
+              <span data-hero-line className="block">
+                <span className="text-ink/55">Spécialisé</span> .NET
+              </span>
+            </span>
+            <span className="block overflow-hidden pb-[0.08em]">
+              <span data-hero-line className="block">&amp; React.</span>
+            </span>
+          </h1>
 
-          {/* Main heading - Animation spéciale */}
-          <motion.h1
-            className="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.9] mb-8"
-            variants={titleVariants}
-          >
-            Développeur  
-            <motion.span
-              className="opacity-50"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.5 }}
-              transition={{ delay: 0.8, duration: 0.6 }}
-            >
-              {' '}Spécialisé{' '}
-            </motion.span>
-            
-            .NET & React.
-          </motion.h1>
+          <p data-hero-fade className="text-lg md:text-xl max-w-xl mb-12 text-ink-2">
+            Passionné par le développement logiciel. Focus clean code, performance et architecture robuste.
+          </p>
 
-          {/* Description */}
-          <motion.p
-            className="text-lg md:text-xl max-w-xl mb-12 opacity-70"
-            variants={itemVariants}
-          >
-            Passionné par le développement logiciel. 
-            Focus clean code, performance et architecture robuste.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            className="flex flex-wrap gap-4"
-            variants={itemVariants}
-          >
-            <motion.a
-              href="#projects"
-              className="btn-primary"
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Voir mes projets
-            </motion.a>
-            <motion.a
-              href="#contact"
-              className="btn-secondary"
-              whileHover={{ y: -3, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Me contacter
-            </motion.a>
-          </motion.div>
-        </motion.div>
-
-        {/* Scroll indicator avec animation de rebond */}
-        <motion.div
-          className="absolute bottom-12 left-1/2 -translate-x-1/2 hidden md:block"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2, duration: 0.5 }}
-        >
-          <motion.a
-            href="#about"
-            className="opacity-40 hover:opacity-70 transition-opacity block"
-            animate={{ y: [0, 6, 0] }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
-          </motion.a>
-        </motion.div>
+          <div data-hero-fade className="flex flex-wrap gap-5">
+            <Magnetic>
+              <a href="#projects" className="btn-primary">Voir mes projets</a>
+            </Magnetic>
+            <Magnetic>
+              <a href="#contact" className="btn-secondary">Me contacter</a>
+            </Magnetic>
+          </div>
+        </div>
       </div>
+
+      <a
+        href="#about"
+        data-hero-fade
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md:block scroll-hint text-ink/40 hover:text-ink/70 transition-colors"
+        aria-label="Défiler vers la suite"
+      >
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </a>
     </section>
   )
 }
-
-export default Hero

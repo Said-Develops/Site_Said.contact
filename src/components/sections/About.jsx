@@ -1,80 +1,52 @@
 /*
-  ABOUT - Section À propos avec animations Framer Motion
+  ABOUT — grand titre à l'échelle de l'accueil (même contraste gris / encre),
+  portrait en carte 3D (inclinaison, reflet holographique) posé sur une forme pastel, texte en colonne.
 */
-
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { useReveal } from '../../lib/useReveal'
+import Orb from '../canvas/Orb'
+import PortraitCard from '../ui/PortraitCard'
 import photoMoiWebP from '../../assets/photo-moi-optimized.webp'
 import photoMoiJpg from '../../assets/photo-moi-optimized.jpg'
-import AnimatedBlob from '../ui/AnimatedBlob'
-import FadeIn from '../ui/FadeIn'
 
-function About() {
+export default function About() {
+  const root = useRef(null)
+  useReveal(root)
+
   return (
-    <section id="about" className="relative">
-      <div className="divider" />
-
-      {/* Blob décoratif avec mouvement fluide */}
-      <AnimatedBlob
-        color="cyan"
-        size={256}
-        position={{ top: 160, right: 40 }}
-        delay={1}
-      />
-
+    <section id="about" ref={root} className="section">
       <div className="section-container">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+        <h2 data-reveal="lines" className="display max-w-5xl">
+          <span className="text-ink/55">Passionné par le</span> code propre et les solutions efficaces.
+        </h2>
 
-          {/* Image avec animation */}
-          <FadeIn direction="left" className="order-2 lg:order-1 flex justify-center">
-            <motion.div
-              className="photo-container"
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.3 }}
-            >
-              <picture>
-                <source srcSet={photoMoiWebP} type="image/webp" />
-                <motion.img
-                  src={photoMoiJpg}
-                  alt="Said Kraimbah"
-                  className="w-64 h-64 md:w-80 md:h-80 rounded-full object-cover"
-                  loading="lazy"
-                />
-              </picture>
-            </motion.div>
-          </FadeIn>
+        <div className="grid lg:grid-cols-12 gap-14 lg:gap-10 mt-16 md:mt-24 items-end">
+          <div className="lg:col-span-5 relative">
+            <Orb size={460} shift={-0.25} seed={3} style={{ top: -110, left: -170 }} />
+            <div data-reveal="fade" className="relative z-10 max-w-sm mx-auto lg:max-w-none">
+              <PortraitCard webp={photoMoiWebP} jpg={photoMoiJpg} alt="Portrait de Said Kraimbah" />
+            </div>
+          </div>
 
-          {/* Content */}
-          <div className="order-1 lg:order-2">
-            <FadeIn>
-              <p className="section-title">À propos</p>
-            </FadeIn>
-            <FadeIn delay={0.1}>
-              <h2 className="section-heading">
-                Passionné par le code propre et les solutions efficaces.
-              </h2>
-            </FadeIn>
-
-            <FadeIn delay={0.2}>
-              <div className="space-y-6 opacity-70">
-                <p>
-                  Développeur logiciel spécialisé en <strong className="opacity-100">C# .NET</strong> et <strong className="opacity-100">React</strong>,
-                  je m'efforce de créer des applications robustes et maintenables.
-                </p>
-                <p>
-                  Mon parcours m'a appris la rigueur, l'organisation et l'importance
-                  de la communication claire dans les projets techniques.
-                </p>
-                <p>
-                  Je consacre du temps chaque jour à la veille technologique
-                  pour rester à la pointe des bonnes pratiques.
-                </p>
-              </div>
-            </FadeIn>
+          <div className="lg:col-span-6 lg:col-start-7 space-y-8 text-lg md:text-xl leading-relaxed text-ink-2 lg:pb-6">
+            <p data-reveal="words">
+              Développeur logiciel spécialisé en <strong className="text-ink font-semibold whitespace-nowrap">C# .NET</strong> et{' '}
+              <span className="whitespace-nowrap">
+                <strong className="text-ink font-semibold">React</strong>,
+              </span>{' '}
+              je m&apos;efforce de créer des applications
+              robustes et maintenables.
+            </p>
+            <p data-reveal="words">
+              Mon parcours m&apos;a appris la rigueur, l&apos;organisation et l&apos;importance de la communication
+              claire dans les projets techniques.
+            </p>
+            <p data-reveal="words">
+              Je consacre du temps chaque jour à la veille technologique pour rester à la pointe des bonnes pratiques.
+            </p>
           </div>
         </div>
       </div>
     </section>
   )
 }
-
-export default About
