@@ -109,6 +109,7 @@ void main(){
 
 export const blobFragment = /* glsl */ `
 uniform float uOpacity;
+uniform float uShift;
 
 varying vec3 vNormal;
 varying vec3 vView;
@@ -125,7 +126,8 @@ void main(){
   vec3 blue   = vec3(0.576, 0.773, 0.992); // #93c5fd
   vec3 cyan   = vec3(0.647, 0.953, 0.988); // #a5f3fc
 
-  float t = normal.y * 0.5 + 0.5;
+  // uShift décale la palette : < 0 plus rose, > 0 plus bleu
+  float t = clamp(normal.y * 0.5 + 0.5 + uShift, 0.0, 1.0);
   vec3 color = mix(pink, violet, smoothstep(0.0, 0.55, t));
   color = mix(color, blue, smoothstep(0.45, 1.0, t));
   color = mix(color, cyan, smoothstep(0.05, 0.35, vNoise) * 0.4);

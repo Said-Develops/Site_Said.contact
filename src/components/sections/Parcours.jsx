@@ -5,8 +5,8 @@
 import { useRef } from 'react'
 import { gsap, useGSAP } from '../../lib/gsap'
 import { useReveal } from '../../lib/useReveal'
-import { Blob } from '../ui/Bits'
 import Magnetic from '../ui/Magnetic'
+import Orb from '../canvas/Orb'
 import cvPdf from '../../assets/Cv_Said_Kraimbah.pdf'
 
 const EXPERIENCES = [
@@ -103,8 +103,6 @@ export default function Parcours() {
 
   return (
     <section id="parcours" ref={root} className="section">
-      <Blob color="blue" size={320} style={{ top: 120, left: -160 }} />
-
       <div className="section-container">
         <div className="grid lg:grid-cols-12 gap-16 lg:gap-10">
           {/* Colonne fixe pendant que le parcours défile à droite */}
@@ -123,6 +121,13 @@ export default function Parcours() {
                   </a>
                 </Magnetic>
               </div>
+              <Orb
+                size={340}
+                shift={0.05}
+                seed={11}
+                className="hidden lg:block mt-6 -ml-16"
+                style={{ position: 'relative' }}
+              />
             </div>
           </div>
 

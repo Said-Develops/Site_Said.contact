@@ -27,7 +27,7 @@ function usePointer() {
   return pointer
 }
 
-function Blob({ reduced, detail, pointer }) {
+function Blob({ reduced, detail, pointer, mode, shift, seed }) {
   const group = useRef()
   const mesh = useRef()
   const material = useRef()
@@ -41,8 +41,9 @@ function Blob({ reduced, detail, pointer }) {
       uFrequency: { value: 0.9 },
       uMouse: { value: new THREE.Vector2() },
       uOpacity: { value: 0 },
+      uShift: { value: shift },
     }),
-    []
+    [shift]
   )
   const glowUniforms = useMemo(
     () => ({ uOpacity: { value: 0 }, uColor: { value: new THREE.Color('#c4b5fd') } }),
@@ -66,26 +67,34 @@ function Blob({ reduced, detail, pointer }) {
     s.x = damp(s.x, p.x, 2, delta)
     s.y = damp(s.y, p.y, 2, delta)
 
-    const mobile = size.width < 768
-    const radius = mobile ? viewport.width * 0.36 : viewport.height * 0.25
-    const baseX = mobile ? viewport.width * 0.18 : viewport.width * 0.26
-    const baseY = mobile ? viewport.height * 0.22 : viewport.height * 0.02
-    const scroll = clamp(window.scrollY / window.innerHeight, 0, 1)
-
     const g = group.current
-    g.position.x = damp(g.position.x, baseX + s.x * 0.12, 2.5, delta)
-    g.position.y = damp(g.position.y, baseY + s.y * 0.08 + scroll * 0.6, 2.5, delta)
-    g.scale.setScalar(radius * (0.7 + 0.3 * s.intro))
+    const mobile = size.width < 768
+    if (mode === 'hero') {
+      // Accueil : la forme flotte à droite et remonte un peu au scroll
+      const radius = mobile ? viewport.width * 0.36 : viewport.height * 0.25
+      const baseX = mobile ? viewport.width * 0.18 : viewport.width * 0.26
+      const baseY = mobile ? viewport.height * 0.22 : viewport.height * 0.02
+      const scroll = clamp(window.scrollY / window.innerHeight, 0, 1)
+      g.position.x = damp(g.position.x, baseX + s.x * 0.12, 2.5, delta)
+      g.position.y = damp(g.position.y, baseY + s.y * 0.08 + scroll * 0.6, 2.5, delta)
+      g.scale.setScalar(radius * (0.7 + 0.3 * s.intro))
+    } else {
+      // Sections : la forme remplit son cadre et suit à peine la souris
+      const radius = Math.min(viewport.width, viewport.height) * 0.3
+      g.position.x = damp(g.position.x, s.x * 0.06, 2.5, delta)
+      g.position.y = damp(g.position.y, s.y * 0.06, 2.5, delta)
+      g.scale.setScalar(radius * (0.7 + 0.3 * s.intro))
+    }
 
     if (!reduced) mesh.current.rotation.y += delta * 0.05
     mesh.current.rotation.x = damp(mesh.current.rotation.x, -s.y * 0.3, 2, delta)
     mesh.current.rotation.z = damp(mesh.current.rotation.z, s.x * 0.2, 2, delta)
 
     const u = material.current.uniforms
-    u.uTime.value = reduced ? 6 : three.clock.elapsedTime
+    u.uTime.value = (reduced ? 6 : three.clock.elapsedTime) + seed
     u.uMouse.value.set(s.x, s.y)
     u.uDistort.value = 0.16 + s.speed * 0.14
-    u.uOpacity.value = s.intro * (mobile ? 0.75 : 1)
+    u.uOpacity.value = s.intro * (mobile && mode === 'hero' ? 0.75 : 1)
     glowMaterial.current.uniforms.uOpacity.value = s.intro * 0.45
   })
 
@@ -116,13 +125,13 @@ function Blob({ reduced, detail, pointer }) {
   )
 }
 
-export default function Scene({ reduced = false }) {
+export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed = 0 }) {
   const wrapper = useRef(null)
   const pointer = usePointer()
   const [visible, setVisible] = useState(true)
   const [mobile] = useState(() => window.innerWidth < 768)
 
-  // Pause du rendu quand l'accueil n'est plus à l'écran
+  // Pause du rendu quand la forme n'est plus à l'écran
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
     observer.observe(wrapper.current)
@@ -130,14 +139,21 @@ export default function Scene({ reduced = false }) {
   }, [])
 
   return (
-    <div ref={wrapper} className="hero-scene" aria-hidden="true">
+    <div ref={wrapper} className={mode === 'hero' ? 'hero-scene' : 'orb-scene'} aria-hidden="true">
       <Canvas
         frameloop={visible ? 'always' : 'never'}
         camera={{ position: [0, 0, 5], fov: 35 }}
         dpr={[1, mobile ? 1.5 : 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
-        <Blob reduced={reduced} detail={mobile ? 24 : 48} pointer={pointer} />
+        <Blob
+          reduced={reduced}
+          detail={mobile ? 24 : mode === 'hero' ? 48 : 32}
+          pointer={pointer}
+          mode={mode}
+          shift={shift}
+          seed={seed}
+        />
       </Canvas>
     </div>
   )

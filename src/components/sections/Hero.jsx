@@ -3,32 +3,15 @@
   Le titre se révèle ligne par ligne, la forme 3D pastel flotte à droite
   et suit doucement la souris. Au scroll, le contenu remonte légèrement.
 */
-import { Component, lazy, Suspense, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { gsap, useGSAP } from '../../lib/gsap'
-import { hasWebGL } from '../../lib/env'
 import Magnetic from '../ui/Magnetic'
 import { Blob } from '../ui/Bits'
 
-const Scene = lazy(() => import('../canvas/Scene'))
-
-// Si la 3D plante (chunk introuvable après un déploiement, WebGL qui échoue…),
-// on affiche une forme floue en CSS au lieu de casser la page.
-class SceneBoundary extends Component {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch(error) {
-    console.error('Scène 3D désactivée :', error)
-  }
-  render() {
-    return this.state.failed ? <div className="hero-fallback" aria-hidden="true" /> : this.props.children
-  }
-}
+import Orb from '../canvas/Orb'
 
 export default function Hero({ reduced }) {
   const root = useRef(null)
-  const [webgl] = useState(hasWebGL)
 
   useGSAP(
     () => {
@@ -52,15 +35,7 @@ export default function Hero({ reduced }) {
     <section id="top" ref={root} className="relative min-h-[100svh] flex items-center overflow-hidden pt-16">
       <Blob color="purple" size={380} style={{ bottom: -120, left: -140 }} />
 
-      {webgl ? (
-        <SceneBoundary>
-          <Suspense fallback={null}>
-            <Scene reduced={reduced} />
-          </Suspense>
-        </SceneBoundary>
-      ) : (
-        <div className="hero-fallback" aria-hidden="true" />
-      )}
+      <Orb mode="hero" />
 
       <div className="section-container w-full !py-24">
         <div data-hero-content className="max-w-3xl">

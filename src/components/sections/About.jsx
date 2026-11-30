@@ -4,7 +4,7 @@
 */
 import { useRef } from 'react'
 import { useReveal } from '../../lib/useReveal'
-import { Blob } from '../ui/Bits'
+import Orb from '../canvas/Orb'
 import photoMoiWebP from '../../assets/photo-moi-optimized.webp'
 import photoMoiJpg from '../../assets/photo-moi-optimized.jpg'
 
@@ -21,7 +21,7 @@ export default function About() {
 
         <div className="grid lg:grid-cols-12 gap-14 lg:gap-10 mt-16 md:mt-24 items-end">
           <div className="lg:col-span-5 relative">
-            <Blob color="purple" size={420} parallax={12} style={{ top: -60, left: -120 }} />
+            <Orb size={460} shift={-0.25} seed={3} style={{ top: -110, left: -170 }} />
             <div data-reveal="fade" className="portrait relative z-10">
               <picture>
                 <source srcSet={photoMoiWebP} type="image/webp" />

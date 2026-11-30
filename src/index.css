@@ -171,6 +171,25 @@ html.is-locked {
   z-index: 0;
   pointer-events: none;
 }
+/* Formes 3D des sections (voir canvas/Orb.jsx) */
+.orb {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.orb-scene {
+  position: absolute;
+  inset: 0;
+}
+.orb-fallback {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c4b5fd, #93c5fd 45%, #f9a8d4 80%);
+  filter: blur(40px);
+  opacity: 0.55;
+}
+
 .hero-fallback {
   position: absolute;
   right: -5%;
@@ -533,10 +552,10 @@ html.is-locked {
 }
 @media (min-width: 1024px) {
   .project-row {
-    grid-template-columns: 5fr 7fr;
-    gap: 48px;
+    grid-template-columns: 1fr 360px;
+    gap: 64px;
     align-items: center;
-    padding: 48px 0;
+    padding: 36px 0;
   }
 }
 .project-row-text {
@@ -545,7 +564,7 @@ html.is-locked {
   gap: 12px;
 }
 .project-row-title {
-  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  font-size: clamp(1.7rem, 2.8vw, 2.5rem);
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -553,9 +572,9 @@ html.is-locked {
 }
 .project-row-media {
   display: block;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 18px;
   background: var(--color-paper-3);
   box-shadow: 0 30px 60px -36px rgb(15 23 42 / 0.4);
 }

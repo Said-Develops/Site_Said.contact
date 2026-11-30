@@ -3,8 +3,8 @@
 */
 import { useRef, useState } from 'react'
 import { useReveal } from '../../lib/useReveal'
-import { Blob } from '../ui/Bits'
 import Magnetic from '../ui/Magnetic'
+import Orb from '../canvas/Orb'
 
 const FORMSPREE_URL = 'https://formspree.io/f/xeojbnbw'
 
@@ -48,10 +48,16 @@ export default function Contact() {
             <p data-reveal="fade" className="text-lg md:text-xl text-ink-2 mt-8 max-w-md">
               Un projet en tête ? Une opportunité ? N&apos;hésitez pas à me contacter.
             </p>
+            <Orb
+              size={300}
+              shift={-0.1}
+              seed={5}
+              className="hidden lg:block mt-4 -ml-10"
+              style={{ position: 'relative' }}
+            />
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8 relative lg:pt-4">
-            <Blob color="purple" size={380} parallax={10} style={{ top: -40, right: -140 }} />
         <form onSubmit={onSubmit} data-reveal="stagger" className="relative z-10 space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             <div>

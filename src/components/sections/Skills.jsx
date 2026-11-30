@@ -4,7 +4,7 @@
 */
 import { useRef } from 'react'
 import { useReveal } from '../../lib/useReveal'
-import { Blob } from '../ui/Bits'
+import Orb from '../canvas/Orb'
 
 import csharpLogo from '../../assets/c--4.svg'
 import dotnetLogo from '../../assets/dotnet-tile.svg'
@@ -36,7 +36,7 @@ export default function Skills() {
 
   return (
     <section id="skills" ref={root} className="section">
-      <Blob color="blue" size={360} style={{ top: 280, right: -140 }} />
+      <Orb size={400} shift={0.3} seed={7} className="hidden md:block" style={{ top: 40, right: -90 }} />
 
       <div className="section-container">
         <h2 data-reveal="lines" className="display max-w-4xl">
