@@ -20,6 +20,11 @@ export default function Projects() {
   useReveal(root)
 
   const visible = filter === 'all' ? projects : projects.filter((p) => p.categoryFilter === filter)
+  // Only show the filters that match at least one project;
+  // if a single category remains, the filter bar is useless and is hidden
+  const usedFilters = filterCategories.filter((f) => f.id !== 'all' && projects.some((p) => p.categoryFilter === f.id))
+  const showFilters = usedFilters.length > 1
+  const filters = filterCategories.filter((f) => f.id === 'all' || usedFilters.includes(f))
 
   // Animation des cartes à chaque changement de filtre (pas au premier rendu)
   useGSAP(
@@ -48,19 +53,21 @@ export default function Projects() {
             <span className="text-ink/55">Quelques</span> réalisations récentes.
           </h2>
 
-          <div data-reveal="fade" className="flex flex-wrap gap-2 lg:mb-3" role="group" aria-label="Filtrer les projets">
-            {filterCategories.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilter(f.id)}
-                className={`filter-btn ${filter === f.id ? 'active' : ''}`}
-                aria-pressed={filter === f.id}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          {showFilters && (
+            <div data-reveal="fade" className="flex flex-wrap gap-2 lg:mb-3" role="group" aria-label="Filtrer les projets">
+              {filters.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id)}
+                  className={`filter-btn ${filter === f.id ? 'active' : ''}`}
+                  aria-pressed={filter === f.id}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Index éditorial : une rangée par projet, l'image en grand à droite */}

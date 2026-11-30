@@ -22,8 +22,6 @@
 */
 
 // Import des images (Vite gère les imports d'images)
-import biblioImg1 from '../assets/biblio-project-1-optimized.webp'
-import biblioImg2 from '../assets/biblio-project-2.webp'
 import serveurCover from '../assets/mon_serveur-cover.webp'
 import serveurImg1 from '../assets/mon_serveur_img1-optimized.webp'
 import serveurImg2 from '../assets/mon_serveur_img2-optimized.webp'
@@ -32,42 +30,6 @@ import veilleImg1 from '../assets/image_veille_1.webp'
 import veilleImg2 from '../assets/image_veille_2.webp'
 
 export const projects = [
-  {
-    id: 'biblio',
-    title: 'Biblio - Gestion de Bibliothèque',
-    category: 'Développement Web',
-    categoryFilter: 'web',
-    year: '2025',
-    image: biblioImg1,
-    description: 'Application web de gestion de bibliothèque avec authentification sécurisée.',
-    technologies: ['HTML5', 'CSS3', 'Bootstrap 5', 'PHP', 'MySQL'],
-    link: 'https://biblio.ct.ws/',
-    images: [biblioImg1, biblioImg2],
-    content: {
-      sections: [
-        {
-          title: 'Présentation du Projet',
-          text: "Biblio Project est une application web de gestion de bibliothèque développée pour approfondir ma compréhension des opérations CRUD et des bonnes pratiques de sécurité web. Cette application permet une gestion complète des livres avec une interface utilisateur moderne et intuitive."
-        },
-        {
-          title: 'Technologies Utilisées',
-          text: "Pour le frontend, j'ai utilisé HTML5, CSS3 et Bootstrap 5 pour créer une interface responsive. Côté backend, j'ai choisi PHP natif pour maîtriser les concepts fondamentaux, couplé à MySQL pour la gestion des données."
-        },
-        {
-          title: 'Fonctionnalités Principales',
-          text: "Système d'authentification sécurisé avec hachage SHA-256. Gestion complète des livres (CRUD) avec titre, auteur et synopsis. Filtres dynamiques pour rechercher et trier les livres par catégorie."
-        },
-        {
-          title: 'Sécurité et Performance',
-          text: "Tokens anti-CSRF pour chaque formulaire, sanitisation des entrées contre les attaques XSS, et requêtes préparées PDO contre les injections SQL. Gestion sécurisée des sessions PHP."
-        },
-        {
-          title: 'Apprentissages Clés',
-          text: "Ce projet m'a permis de développer une expertise en développement full-stack sans framework. J'ai approfondi l'optimisation SQL, la gestion des états PHP, et les techniques de débogage."
-        }
-      ]
-    }
-  },
   {
     id: 'serveur',
     title: 'Mon Serveur Personnel',
