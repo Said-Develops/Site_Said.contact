@@ -3,7 +3,8 @@
   - Bande typographique géante : les noms des technos défilent avec le scroll
     (deux lignes en sens opposés, une en encre, une en contour)
   - Soft skills en très grand ; au survol une vague pastel traverse la ligne
-  - Technologies : icônes en vraie 3D (voir canvas/TechScene.jsx), icônes plates en repli
+  - Technologies : anneau d'icônes 3D (canvas/TechScene.jsx) ; la techno au premier plan
+    s'affiche en très grand, survoler un nom dans la liste la fait venir devant
 */
 import { lazy, Suspense, useRef, useState } from 'react'
 import { gsap, useGSAP } from '../../lib/gsap'
@@ -33,8 +34,9 @@ const BAND = TECHNOLOGIES.map((t) => t.name)
 
 export default function Skills() {
   const root = useRef(null)
-  const techList = useRef(null)
-  const techHover = useRef(-1)
+  const techTarget = useRef(-1)
+  const [active, setActive] = useState(0)
+  const activeTech = TECHNOLOGIES[active]
   const [webgl] = useState(hasWebGL)
   const [reduced] = useState(prefersReducedMotion)
   useReveal(root)
@@ -96,30 +98,48 @@ export default function Skills() {
         </dl>
 
         <h3 className="section-subtitle mt-24 md:mt-32">Technologies</h3>
-        <div className="relative">
-        <ul ref={techList} data-reveal="stagger" className="tech-strip" onPointerLeave={() => (techHover.current = -1)}>
-          {TECHNOLOGIES.map((tech, i) => (
-            <li
-              key={tech.id}
-              className="tech-cell"
-              style={{ '--brand': tech.brand }}
-              onPointerEnter={() => (techHover.current = i)}
-            >
-              <span className="tech-badge-icon" data-tech-anchor>
-                <TechIcon id={tech.id} className="tech-logo" />
-              </span>
-              <span className="tech-name">{tech.name}</span>
-            </li>
-          ))}
-        </ul>
+      </div>
+
+      {/* Scène : anneau d'icônes 3D, nom de la techno au premier plan en très grand */}
+      <div className={`tech-stage ${webgl ? '' : 'tech-stage--flat'}`} style={{ '--brand': activeTech.brand }}>
+        <div className="tech-stage-canvas">
         {webgl && (
           <SafeBoundary>
             <Suspense fallback={null}>
-              <TechScene icons={TECHNOLOGIES} listRef={techList} hoverRef={techHover} reduced={reduced} />
+              <TechScene icons={TECHNOLOGIES} targetRef={techTarget} onActive={setActive} reduced={reduced} />
             </Suspense>
           </SafeBoundary>
         )}
         </div>
+        <p className="tech-stage-name" aria-live="polite">
+          <span key={activeTech.id} className="tech-stage-name-inner">
+            {activeTech.name}
+          </span>
+        </p>
+      </div>
+
+      <div className="section-container !pt-10">
+        <ul className="tech-names" onPointerLeave={() => (techTarget.current = -1)}>
+          {TECHNOLOGIES.map((tech, i) => (
+            <li key={tech.id}>
+              <button
+                type="button"
+                className={`tech-pill ${i === active ? 'is-active' : ''}`}
+                style={{ '--brand': tech.brand }}
+                onPointerEnter={() => (techTarget.current = i)}
+                onFocus={() => (techTarget.current = i)}
+                onBlur={() => (techTarget.current = -1)}
+                onClick={() => {
+                  techTarget.current = i
+                  setActive(i)
+                }}
+              >
+                <TechIcon id={tech.id} className="tech-pill-icon" />
+                {tech.name}
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

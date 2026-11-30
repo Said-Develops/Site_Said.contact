@@ -1,13 +1,15 @@
 /*
-  TECHSCENE — the technology icons as real 3D objects.
+  TECHSCENE — 3D showcase of the technologies.
 
-  - Each icon is extruded from its SVG (SVGLoader + ExtrudeGeometry), with a bevel,
-    in a glossy varnished material that reflects a studio environment (RoomEnvironment).
-  - One canvas laid over the grid: an orthographic camera makes 1 unit = 1 pixel,
-    so each icon is placed at the center of its HTML cell (measured with ResizeObserver).
-  - Idle: the icons float and tilt toward the mouse.
-    Hover over the cell: full turn, brand color, lifts and grows.
-  - Rendering pauses when the grid is off screen.
+  - The icons are extruded from their SVG (SVGLoader + ExtrudeGeometry), beveled,
+    with a glossy varnished material that reflects a studio environment.
+  - They are arranged on a ring seen slightly from above, which turns slowly
+    (and a bit faster when you scroll).
+  - The front icon takes its brand color, grows and comes forward;
+    the ones at the back shrink and fade into the background.
+  - Hovering a name in the list (targetRef) turns the ring to bring it to the front.
+  - onActive(index) reports which icon is in front, to display its name.
+  - Rendering pauses when the stage is off screen.
 */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
@@ -15,9 +17,12 @@ import * as THREE from 'three'
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
-const { damp } = THREE.MathUtils
-const ICON_SIZE = 60 // largeur max de l'icône, en pixels
-const DEPTH = 16 // épaisseur, en pixels
+const { damp, smoothstep } = THREE.MathUtils
+const TAU = Math.PI * 2
+const ICON_SIZE = 1.0 // largeur max d'une icône (unités 3D)
+const DEPTH = 0.3
+const RADIUS_X = 4.4 // anneau elliptique : large…
+const RADIUS_Z = 2.4 // …et peu profond
 
 function buildGeometry(icon) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${icon.viewBox}">${icon.paths
@@ -31,10 +36,10 @@ function buildGeometry(icon) {
   const geo = new THREE.ExtrudeGeometry(shapes, {
     depth: DEPTH / s,
     bevelEnabled: true,
-    bevelThickness: 1.6 / s,
-    bevelSize: 0.9 / s,
+    bevelThickness: 0.035 / s,
+    bevelSize: 0.02 / s,
     bevelSegments: 4,
-    curveSegments: 14,
+    curveSegments: 16,
   })
   geo.center()
   // SVG has Y pointing down: flip Y (and Z, to keep the faces facing the right way)
@@ -52,130 +57,130 @@ function setupStudio({ gl, scene }) {
   return env
 }
 
-function TechMesh({ icon, index, posRef, hoverRef, pointer, reduced }) {
-  const mesh = useRef()
-  const material = useRef()
-  const geometry = useMemo(() => buildGeometry(icon), [icon])
-  useEffect(() => () => geometry.dispose(), [geometry])
+// Shortest angular difference between two angles
+function angleDelta(a, b) {
+  return ((((b - a) % TAU) + TAU + Math.PI) % TAU) - Math.PI
+}
+
+function Ring({ icons, targetRef, onActive, reduced }) {
+  const group = useRef()
+  const meshes = useRef([])
+  const materials = useRef([])
+  const geometries = useMemo(() => icons.map(buildGeometry), [icons])
+  useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries])
 
   const colors = useMemo(
-    () => ({ base: new THREE.Color('#1e293b'), brand: new THREE.Color(icon.brand) }),
-    [icon.brand]
+    () => ({ base: new THREE.Color('#1e293b'), brands: icons.map((i) => new THREE.Color(i.brand)) }),
+    [icons]
   )
-  const state = useRef({ hover: 0, spin: 0, wasHovered: false })
+  const state = useRef({ rot: 0, spin: 0, lastScroll: window.scrollY, active: -1 })
+  const step = TAU / icons.length
 
   useFrame((three, delta) => {
-    const p = posRef.current[index]
-    const m = mesh.current
-    if (!p || !m) return
     const s = state.current
-    const hovered = hoverRef.current === index
-
-    // A full turn each time the hover starts
-    if (hovered && !s.wasHovered) s.spin += Math.PI * 2
-    s.wasHovered = hovered
-    s.hover = damp(s.hover, hovered ? 1 : 0, 7, delta)
-
     const t = reduced ? 0 : three.clock.elapsedTime
-    const bob = Math.sin(t * 1.1 + index * 0.9) * 3
 
-    m.position.set(p.x, p.y + bob + s.hover * 8, s.hover * 40)
-    m.rotation.y = damp(m.rotation.y, s.spin - 0.22 + pointer.current.x * 0.28 + Math.sin(t * 0.5 + index) * 0.14, 5, delta)
-    m.rotation.x = damp(m.rotation.x, 0.22 - pointer.current.y * 0.18, 5, delta)
-    m.scale.setScalar(1 + s.hover * 0.3)
+    // Rotation: either toward the hovered icon, or slowly on its own + scroll boost
+    const target = targetRef.current
+    if (target >= 0) {
+      const wanted = -target * step
+      s.rot += angleDelta(s.rot, wanted) * (1 - Math.exp(-6 * delta))
+    } else if (!reduced) {
+      const scrollDelta = window.scrollY - s.lastScroll
+      s.rot -= delta * 0.18 + scrollDelta * 0.0025
+    }
+    s.lastScroll = window.scrollY
 
-    material.current.color.lerpColors(colors.base, colors.brand, s.hover)
-    material.current.emissive.copy(colors.brand).multiplyScalar(s.hover * 0.12)
+    // Ring scale relative to the available width (mobile)
+    const aspect = three.viewport.aspect
+    const fit = Math.min(1, aspect / 1.9)
+    group.current.scale.setScalar(fit)
+    // On narrow screens the ring shrinks more than the icons, so they stay readable
+    const iconBoost = 1 / Math.sqrt(fit)
+
+    let best = 0
+    let bestFront = -2
+    icons.forEach((icon, i) => {
+      const m = meshes.current[i]
+      if (!m) return
+      const a = i * step + s.rot
+      const front = Math.cos(a) // 1 = in front, -1 = at the back
+      const k = smoothstep(front, 0.75, 1) // 1 only for the front icon
+
+      m.position.set(Math.sin(a) * RADIUS_X, Math.sin(t * 1.2 + i) * 0.06 + k * 0.2, Math.cos(a) * RADIUS_Z)
+      m.scale.setScalar((0.62 + (front + 1) * 0.1 + k * 0.75) * iconBoost)
+      // Each icon faces the camera, with a small wobble; the front one sways a bit
+      m.rotation.y = damp(m.rotation.y, -a * 0.15 + Math.sin(t * 0.8 + i) * 0.12 + k * Math.sin(t * 1.4) * 0.25, 6, delta)
+      m.rotation.x = -0.18
+
+      const mat = materials.current[i]
+      mat.color.lerpColors(colors.base, colors.brands[i], k)
+      mat.emissive.copy(colors.brands[i]).multiplyScalar(k * 0.08)
+      mat.opacity = 0.22 + (front + 1) * 0.39
+
+      if (front > bestFront) {
+        bestFront = front
+        best = i
+      }
+    })
+
+    if (best !== s.active) {
+      s.active = best
+      onActive?.(best)
+    }
   })
 
   return (
-    <mesh ref={mesh} geometry={geometry}>
-      <meshPhysicalMaterial
-        ref={material}
-        color="#1e293b"
-        roughness={0.24}
-        metalness={0.2}
-        clearcoat={1}
-        clearcoatRoughness={0.12}
-        envMapIntensity={1.15}
-      />
-    </mesh>
+    <group ref={group}>
+      {icons.map((icon, i) => (
+        <mesh key={icon.id} ref={(el) => (meshes.current[i] = el)} geometry={geometries[i]}>
+          <meshPhysicalMaterial
+            ref={(el) => (materials.current[i] = el)}
+            color="#1e293b"
+            roughness={0.22}
+            metalness={0.2}
+            clearcoat={1}
+            clearcoatRoughness={0.1}
+            envMapIntensity={1.2}
+            transparent
+          />
+        </mesh>
+      ))}
+    </group>
   )
 }
 
-export default function TechScene({ icons, listRef, hoverRef, reduced = false }) {
+export default function TechScene({ icons, targetRef, onActive, reduced = false }) {
   const wrapper = useRef(null)
-  const posRef = useRef([])
-  const pointer = useRef({ x: 0, y: 0 })
-  const [visible, setVisible] = useState(true)
   const envRef = useRef(null)
-  useEffect(() => () => envRef.current?.dispose(), [])
-
-  // Center of each cell's icon, in pixels relative to the center of the canvas
-  useEffect(() => {
-    const list = listRef.current
-    const measure = () => {
-      const box = wrapper.current.getBoundingClientRect()
-      posRef.current = [...list.querySelectorAll('[data-tech-anchor]')].map((el) => {
-        const r = el.getBoundingClientRect()
-        return {
-          x: r.left + r.width / 2 - (box.left + box.width / 2),
-          y: -(r.top + r.height / 2 - (box.top + box.height / 2)),
-        }
-      })
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(list)
-    // The 3D icons replace the flat icons
-    list.classList.add('is-3d')
-    return () => {
-      ro.disconnect()
-      list.classList.remove('is-3d')
-    }
-  }, [listRef])
+  const [visible, setVisible] = useState(true)
 
   useEffect(() => {
-    const onMove = (e) => {
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1
-      pointer.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
     io.observe(wrapper.current)
     return () => {
-      window.removeEventListener('pointermove', onMove)
       io.disconnect()
+      envRef.current?.dispose()
     }
   }, [])
 
   return (
     <div ref={wrapper} className="tech-scene" aria-hidden="true">
       <Canvas
-        orthographic
-        // r3f met pointer-events: auto sur son conteneur : on le coupe pour laisser passer le survol
-        style={{ pointerEvents: 'none' }}
         frameloop={visible ? 'always' : 'never'}
-        camera={{ position: [0, 0, 600], zoom: 1, near: 1, far: 2000 }}
+        // r3f sets pointer-events: auto on its container; disable it to let the hover through
+        style={{ pointerEvents: 'none' }}
+        camera={{ position: [0, 3.2, 10], fov: 30 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: true }}
         onCreated={(state) => {
+          state.camera.lookAt(0, -0.2, 0)
           envRef.current = setupStudio(state)
         }}
       >
         <ambientLight intensity={0.35} />
-        <directionalLight position={[-300, 400, 500]} intensity={1.6} />
-        {icons.map((icon, i) => (
-          <TechMesh
-            key={icon.id}
-            icon={icon}
-            index={i}
-            posRef={posRef}
-            hoverRef={hoverRef}
-            pointer={pointer}
-            reduced={reduced}
-          />
-        ))}
+        <directionalLight position={[-4, 6, 8]} intensity={1.6} />
+        <Ring icons={icons} targetRef={targetRef} onActive={onActive} reduced={reduced} />
       </Canvas>
     </div>
   )
