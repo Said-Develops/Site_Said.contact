@@ -21,9 +21,11 @@ export default function ProjectModal({ project, onClose }) {
     const fast = prefersReducedMotion()
     gsap.to(panel.current, { yPercent: 100, duration: fast ? 0 : 0.7, ease: 'expo.in' })
     gsap.to(overlay.current, {
-      autoAlpha: 0,
+      opacity: 0,
       duration: fast ? 0 : 0.7,
       onComplete: () => {
+        const root = document.getElementById('root')
+        if (root) root.inert = false
         lockScroll(false)
         onClose()
         lastFocus.current?.focus?.()
@@ -36,10 +38,14 @@ export default function ProjectModal({ project, onClose }) {
     closing.current = false
     lastFocus.current = document.activeElement
     lockScroll(true)
+    // Tout le reste de la page devient inerte (ni focus, ni lecteur d'écran)
+    const root = document.getElementById('root')
+    if (root) root.inert = true
 
     const fast = prefersReducedMotion()
     const ctx = gsap.context(() => {
-      gsap.fromTo(overlay.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: fast ? 0 : 0.5 })
+      // opacity (et non autoAlpha) : le panneau reste focusable dès l'ouverture
+      gsap.fromTo(overlay.current, { opacity: 0 }, { opacity: 1, duration: fast ? 0 : 0.5 })
       gsap.fromTo(panel.current, { yPercent: 100 }, { yPercent: 0, duration: fast ? 0 : 1.1, ease: 'expo.out' })
       if (!fast) {
         gsap.from('[data-m]', { y: 50, autoAlpha: 0, duration: 1, stagger: 0.06, delay: 0.35, ease: 'power3.out' })
@@ -65,6 +71,7 @@ export default function ProjectModal({ project, onClose }) {
 
     return () => {
       document.removeEventListener('keydown', onKey)
+      if (root) root.inert = false
       ctx.revert()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
