@@ -60,7 +60,7 @@ function setHovered(id, on) {
 const tmpQuat = new THREE.Quaternion()
 const tmpDir = new THREE.Vector3()
 
-function Blob({ reduced, detail, mode, shift, seed, wrapper }) {
+function Blob({ reduced, detail, mode, shift, seed, rectRef }) {
   const group = useRef()
   const mesh = useRef()
   const material = useRef()
@@ -103,7 +103,8 @@ function Blob({ reduced, detail, mode, shift, seed, wrapper }) {
     const t = reduced ? 0 : three.clock.elapsedTime
 
     // Pointer → world coordinates (plane z = 0)
-    const rect = wrapper.current.getBoundingClientRect()
+    // (cached rectangle: no layout measurement on every frame)
+    const rect = rectRef.current
     const mx = ((pointer.cx - rect.left) / rect.width) * 2 - 1
     const my = -(((pointer.cy - rect.top) / rect.height) * 2 - 1)
     const wx = (mx * viewport.width) / 2
@@ -231,11 +232,41 @@ export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed 
   const wrapper = useRef(null)
   const [visible, setVisible] = useState(true)
   const [mobile] = useState(() => window.innerWidth < 768)
+  const rectRef = useRef({ left: 0, top: 0, width: 1, height: 1 })
   usePointerListeners()
+
+  // The canvas position is measured on scroll and resize only,
+  // never inside the render loop (which would force a layout recalculation each frame)
+  useEffect(() => {
+    const el = wrapper.current
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      const r = el.getBoundingClientRect()
+      rectRef.current = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 }
+    }
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure)
+    }
+    measure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    const ro = new ResizeObserver(schedule)
+    ro.observe(el)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      ro.disconnect()
+    }
+  }, [])
 
   // Pause rendering when the shape is no longer on screen
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+    // Small margin: rendering resumes just before the shape comes back on screen
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      rootMargin: '150px 0px',
+    })
     observer.observe(wrapper.current)
     return () => observer.disconnect()
   }, [])
@@ -246,16 +277,17 @@ export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed 
         frameloop={visible ? 'always' : 'never'}
         style={{ pointerEvents: 'none' }}
         camera={{ position: [0, 0, 5], fov: 35 }}
-        dpr={[1, mobile ? 1.5 : 1.75]}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        // Soft shapes: a moderate resolution is enough and greatly reduces the number of pixels to draw
+        dpr={mode === 'hero' ? [1, mobile ? 1.25 : 1.5] : [1, 1.25]}
+        gl={{ antialias: mode === 'hero', alpha: true, powerPreference: 'high-performance' }}
       >
         <Blob
           reduced={reduced}
-          detail={mobile ? 24 : mode === 'hero' ? 48 : 32}
+          detail={mobile ? 20 : mode === 'hero' ? 40 : 26}
           mode={mode}
           shift={shift}
           seed={seed}
-          wrapper={wrapper}
+          rectRef={rectRef}
         />
       </Canvas>
     </div>

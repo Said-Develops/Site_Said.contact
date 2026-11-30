@@ -102,13 +102,15 @@ void main(){
 
   // On recalcule la normale à partir de deux points voisins déplacés
   float eps = 0.01;
-  vec3 p0 = displace(position);
+  // The current point's deformation is computed once and reused
+  float d0 = displacement(position);
+  vec3 p0 = position + n * d0;
   vec3 p1 = displace(position + t * eps);
   vec3 p2 = displace(position + b * eps);
   vec3 dn = normalize(cross(p1 - p0, p2 - p0));
   if (dot(dn, n) < 0.0) dn = -dn;
 
-  vNoise = displacement(position);
+  vNoise = d0;
   vNormal = normalize(normalMatrix * dn);
   vec4 mv = modelViewMatrix * vec4(p0, 1.0);
   vView = normalize(-mv.xyz);

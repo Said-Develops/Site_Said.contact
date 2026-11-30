@@ -171,7 +171,7 @@ export default function TechScene({ icons, targetRef, onActive, reduced = false 
         // r3f sets pointer-events: auto on its container; disable it to let the hover through
         style={{ pointerEvents: 'none' }}
         camera={{ position: [0, 3.2, 10], fov: 30 }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
         onCreated={(state) => {
           state.camera.lookAt(0, -0.2, 0)
