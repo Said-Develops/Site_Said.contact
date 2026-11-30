@@ -85,7 +85,7 @@ function TechCard({ tech }) {
       <div ref={card} onPointerMove={onMove} onPointerLeave={onLeave} className="tech-card">
         <span
           className={`absolute top-3 right-3 text-[11px] font-medium rounded-full px-2 py-0.5 ${
-            tech.level === 'Principal' ? 'bg-accent-light text-accent' : 'bg-paper-3 text-ink-2'
+            tech.level === 'Principal' ? 'bg-accent-light text-blue-700' : 'bg-paper-3 text-ink-2'
           }`}
         >
           {tech.level}

@@ -7,7 +7,7 @@
 @theme {
   --color-ink: #0f172a;
   --color-ink-2: #475569;
-  --color-mute: #94a3b8;
+  --color-mute: #64748b;
   --color-paper: #ffffff;
   --color-paper-2: #f8fafc;
   --color-paper-3: #f1f5f9;
@@ -40,6 +40,12 @@ body {
 
 h1, h2, h3, h4 {
   letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p,
+dd {
+  text-wrap: pretty;
 }
 
 ::selection {
@@ -216,8 +222,8 @@ html.is-locked {
 .nav-link.is-active::after { transform: scaleX(1); transform-origin: left; }
 
 .social-icon {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -365,12 +371,20 @@ html.is-locked {
 /* ----------------------------------------------------- Mouvements réduits */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  /* Seules les animations décoratives en boucle sont coupées :
+     les retours d'état (survol, focus) restent, sans déplacement */
+  .blob,
+  .scroll-hint svg,
+  .pulse-dot::after {
+    animation: none;
+  }
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .social-icon:hover,
+  .link-card:hover {
+    transform: none;
+    translate: none;
+    padding-left: 4px;
   }
 }
 

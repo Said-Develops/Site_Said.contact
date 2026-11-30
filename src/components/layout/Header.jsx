@@ -113,7 +113,7 @@ export default function Header() {
           </button>
         </div>
 
-        <div id="mobile-menu" ref={menu} className="md:hidden overflow-hidden h-0">
+        <div id="mobile-menu" ref={menu} className="md:hidden overflow-hidden h-0" inert={!open}>
           <nav className="flex flex-col pt-2 pb-6" aria-label="Navigation mobile">
             {NAV.map((link) => (
               <a

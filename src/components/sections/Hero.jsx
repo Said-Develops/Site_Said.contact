@@ -70,7 +70,7 @@ export default function Hero({ reduced }) {
             </span>
             <span className="block overflow-hidden pb-[0.08em]">
               <span data-hero-line className="block">
-                <span className="text-ink/45">Spécialisé</span> .NET
+                <span className="text-ink/55">Spécialisé</span> .NET
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.08em]">

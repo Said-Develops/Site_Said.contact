@@ -147,7 +147,7 @@ export default function Parcours() {
                     <div className="flex flex-wrap items-center gap-2 mb-4">
                       <span
                         className={`text-xs font-medium rounded-full px-2.5 py-1 ${
-                          step.type === 'Expérience' ? 'bg-accent-light text-accent' : 'bg-violet-50 text-violet-600'
+                          step.type === 'Expérience' ? 'bg-accent-light text-blue-700' : 'bg-violet-50 text-violet-600'
                         }`}
                       >
                         {step.type}

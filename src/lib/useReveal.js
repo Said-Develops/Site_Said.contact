@@ -4,7 +4,7 @@
   data-reveal="lines"    → le texte monte ligne par ligne (masqué)
   data-reveal="fade"     → apparition douce vers le haut (data-delay en secondes)
   data-reveal="stagger"  → les enfants directs apparaissent les uns après les autres
-  data-reveal="words"    → les mots passent du gris au noir au fil du scroll
+  data-reveal="words"    → les mots passent du gris au bleu nuit au fil du scroll
   data-parallax="10"     → léger décalage vertical (en %) pendant le scroll
 
   Si le visiteur a activé "réduire les animations", rien n'est animé :
@@ -62,11 +62,12 @@ export function useReveal(scope) {
 
         q('[data-reveal="words"]').forEach((el) => {
           const split = SplitText.create(el, { type: 'words' })
+          // Du gris lisible (contraste AA) au bleu nuit : le texte reste lisible à tout moment
           gsap.fromTo(
             split.words,
-            { opacity: 0.18 },
+            { color: '#64748b' },
             {
-              opacity: 1,
+              color: '#0f172a',
               stagger: 0.1,
               ease: 'none',
               scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 55%', scrub: true },

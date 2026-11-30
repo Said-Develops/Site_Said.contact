@@ -35,7 +35,7 @@ function BrowserFrame({ project, onOpen }) {
       className="block w-full [perspective:1200px] text-left group"
       aria-label={`Voir le détail du projet ${project.title}`}
     >
-      <div ref={frame} className="browser will-change-transform">
+      <div ref={frame} className="browser">
         <div className="browser-bar">
           <i /><i /><i />
           <span className="ml-3 flex-1 max-w-[60%] truncate text-[11px] text-mute bg-white rounded-md px-3 py-1 border border-line">
