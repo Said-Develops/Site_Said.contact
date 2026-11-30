@@ -40,6 +40,7 @@ export const projects = [
     categoryFilter: 'web',
     year: '2025',
     image: biblioImg,
+    cover: biblioImg1,
     description: 'Application web de gestion de bibliothèque avec authentification sécurisée.',
     technologies: ['HTML5', 'CSS3', 'Bootstrap 5', 'PHP', 'MySQL'],
     link: 'https://biblio.ct.ws/',

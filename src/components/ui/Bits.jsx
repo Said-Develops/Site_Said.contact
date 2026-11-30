@@ -14,6 +14,21 @@ export function Blob({ color = 'blue', size = 300, style, parallax = 20 }) {
   )
 }
 
+// En-tête de section : "01 —— À propos" puis le grand titre
+export function SectionHeader({ index, label, children, className = '' }) {
+  return (
+    <div className={className}>
+      <p data-reveal="fade" className="section-title section-index">
+        <span>{index}</span>
+        {label}
+      </p>
+      <h2 data-reveal="lines" className="section-heading">
+        {children}
+      </h2>
+    </div>
+  )
+}
+
 export function LinkedInIcon({ className = 'w-4 h-4' }) {
   return (
     <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">

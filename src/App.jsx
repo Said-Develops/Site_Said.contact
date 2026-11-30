@@ -25,7 +25,21 @@ export default function App() {
     // Les images chargées changent la hauteur de la page : on recalcule les déclencheurs
     const refresh = () => ScrollTrigger.refresh()
     window.addEventListener('load', refresh)
-    return () => window.removeEventListener('load', refresh)
+
+    // Halo des cartes ".spot" : on transmet la position de la souris en variables CSS
+    const onPointerMove = (e) => {
+      const card = e.target.closest?.('.spot')
+      if (!card) return
+      const r = card.getBoundingClientRect()
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`)
+      card.style.setProperty('--my', `${e.clientY - r.top}px`)
+    }
+    document.addEventListener('pointermove', onPointerMove, { passive: true })
+
+    return () => {
+      window.removeEventListener('load', refresh)
+      document.removeEventListener('pointermove', onPointerMove)
+    }
   }, [reduced])
 
   return (
