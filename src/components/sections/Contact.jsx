@@ -52,7 +52,8 @@ export default function Contact() {
               size={300}
               shift={-0.1}
               seed={5}
-              className="hidden lg:block mt-4 -ml-10"
+              minWidth={1024}
+              className="mt-4 -ml-10"
               style={{ position: 'relative' }}
             />
           </div>

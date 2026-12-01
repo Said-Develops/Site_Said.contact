@@ -1,32 +1,29 @@
 /*
-  SCENE — pastel 3D shape (home page and sections).
+  BLOB — interactive pastel 3D shape (content of a "blob" view, see lib/views.js).
 
-  Loaded lazily (React.lazy): three.js doesn't weigh on the first paint.
-  The shape is interactive:
-  - it follows the mouse clearly and is attracted when the cursor gets close
-  - on hover it bulges toward the cursor, deforms more, turns faster
-    and the cursor changes to "grab"
-  - on click (or tap) it "jumps": it swells, a wave runs across its surface
-    and its color shifts
-  Rendering pauses when the shape is off screen.
-  The canvas does not intercept the mouse: hit detection is computed here,
-  so the page behind it stays clickable.
+  Draws in the shared canvas (Stage) or in a local canvas (LocalView):
+  its dimensions come from the `view` object (rect, vw, vh), not from the canvas.
+  - follows the mouse and is attracted when the cursor gets close
+  - on hover: bulges toward the cursor, deforms more, turns faster, "grab" cursor
+  - on click / tap: "jump", wave across the surface, color shift, half-turn
+  Nothing is computed while the view is off screen.
 */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { gsap } from '../../lib/gsap'
+import { siteReady } from '../../lib/loading'
 import { blobVertex, blobFragment, glowVertex, glowFragment } from './shaders'
-import { useAdaptiveQuality, dprRange } from './useAdaptiveDpr'
 
 const { damp, clamp, smoothstep } = THREE.MathUtils
 
 // Shared pointer (pixel coordinates + click counter)
-const pointer = { cx: -9999, cy: -9999, clicks: 0, clickX: 0, clickY: 0 }
+const pointer = { cx: -9999, cy: -9999, seen: false, clicks: 0, clickX: 0, clickY: 0 }
 let listeners = 0
 const onMove = (e) => {
   pointer.cx = e.clientX
   pointer.cy = e.clientY
+  pointer.seen = e.pointerType === 'mouse'
 }
 const onDown = (e) => {
   pointer.cx = e.clientX
@@ -34,20 +31,6 @@ const onDown = (e) => {
   pointer.clickX = e.clientX
   pointer.clickY = e.clientY
   pointer.clicks++
-}
-function usePointerListeners() {
-  useEffect(() => {
-    if (listeners++ === 0) {
-      window.addEventListener('pointermove', onMove, { passive: true })
-      window.addEventListener('pointerdown', onDown, { passive: true })
-    }
-    return () => {
-      if (--listeners === 0) {
-        window.removeEventListener('pointermove', onMove)
-        window.removeEventListener('pointerdown', onDown)
-      }
-    }
-  }, [])
 }
 
 // "grab" cursor while at least one shape is hovered
@@ -61,14 +44,15 @@ function setHovered(id, on) {
 const tmpQuat = new THREE.Quaternion()
 const tmpDir = new THREE.Vector3()
 
-function Blob({ reduced, detail, mode, shift, seed, rectRef, quality, onQuality }) {
-  useAdaptiveQuality(quality, onQuality)
+export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced = false }) {
   const group = useRef()
   const mesh = useRef()
   const material = useRef()
   const glowMaterial = useRef()
-  const { viewport, size } = useThree()
   const id = useMemo(() => Symbol('orb'), [])
+  // Fixed at mount: no geometry rebuilt if the window is resized
+  const [mobile] = useState(() => window.innerWidth < 768)
+  const detail = mobile ? 20 : mode === 'hero' ? 40 : 26
 
   const uniforms = useMemo(
     () => ({
@@ -95,22 +79,41 @@ function Blob({ reduced, detail, mode, shift, seed, rectRef, quality, onQuality 
   })
 
   useEffect(() => {
-    gsap.to(state.current, { intro: 1, duration: reduced ? 0 : 2, delay: reduced ? 0 : 0.3, ease: 'expo.out' })
-    return () => setHovered(id, false)
+    if (listeners++ === 0) {
+      window.addEventListener('pointermove', onMove, { passive: true })
+      window.addEventListener('pointerdown', onDown, { passive: true })
+    }
+    // The shape appears once the loading screen lifts
+    let tween
+    let alive = true
+    siteReady.then(() => {
+      if (alive) tween = gsap.to(state.current, { intro: 1, duration: reduced ? 0 : 2, ease: 'expo.out' })
+    })
+    return () => {
+      alive = false
+      tween?.kill()
+      setHovered(id, false)
+      if (--listeners === 0) {
+        window.removeEventListener('pointermove', onMove)
+        window.removeEventListener('pointerdown', onDown)
+      }
+    }
   }, [reduced, id])
 
   useFrame((three, delta) => {
+    if (!view.visible) return
     const s = state.current
     const g = group.current
     const t = reduced ? 0 : three.clock.elapsedTime
+    const vw = view.vw
+    const vh = view.vh
 
     // Pointer → world coordinates (plane z = 0)
-    // (cached rectangle: no layout measurement on every frame)
-    const rect = rectRef.current
+    const rect = view.rect
     const mx = ((pointer.cx - rect.left) / rect.width) * 2 - 1
     const my = -(((pointer.cy - rect.top) / rect.height) * 2 - 1)
-    const wx = (mx * viewport.width) / 2
-    const wy = (my * viewport.height) / 2
+    const wx = (mx * vw) / 2
+    const wy = (my * vh) / 2
 
     const speed = clamp((Math.hypot(mx - s.prevX, my - s.prevY) / Math.max(delta, 0.001)) * 0.08, 0, 1)
     s.prevX = mx
@@ -120,33 +123,32 @@ function Blob({ reduced, detail, mode, shift, seed, rectRef, quality, onQuality 
     s.y = damp(s.y, clamp(my, -1.5, 1.5), 3, delta)
 
     // Base position and size
-    const mobile = size.width < 768
     let baseX, baseY, radius
     if (mode === 'hero') {
       // Portrait screens (phone, tablet): smaller shape, in the top-right corner, above the title
-      const portrait = viewport.width < viewport.height
+      const portrait = vw < vh
       // Landscape: the size also depends on the width so the shape doesn't cover the title on medium screens
-      radius = portrait
-        ? Math.min(viewport.width * 0.24, viewport.height * 0.12)
-        : Math.min(viewport.height * 0.25, viewport.width * 0.15)
-      baseX = (portrait ? viewport.width * 0.26 : viewport.width * 0.3) + Math.sin(t * 0.22) * viewport.width * 0.02
+      radius = portrait ? Math.min(vw * 0.24, vh * 0.12) : Math.min(vh * 0.25, vw * 0.15)
+      baseX = (portrait ? vw * 0.26 : vw * 0.3) + Math.sin(t * 0.22) * vw * 0.02
       baseY =
-        (portrait ? viewport.height * 0.25 : viewport.height * 0.02) +
-        Math.cos(t * 0.17) * viewport.height * 0.03 +
+        (portrait ? vh * 0.25 : vh * 0.02) +
+        Math.cos(t * 0.17) * vh * 0.03 +
         clamp(window.scrollY / window.innerHeight, 0, 1) * 0.6
     } else {
-      // The canvas is twice as large as the shape (see .orb-scene):
+      // The anchor is twice as large as the shape (see .orb-scene):
       // the shape takes up the central half and has room to move and swell without being cut
-      radius = Math.min(viewport.width, viewport.height) * 0.15
-      baseX = Math.sin(t * 0.32 + seed) * viewport.width * 0.04
-      baseY = Math.cos(t * 0.24 + seed * 1.7) * viewport.height * 0.035
+      radius = Math.min(vw, vh) * 0.15
+      baseX = Math.sin(t * 0.32 + seed) * vw * 0.04
+      baseY = Math.cos(t * 0.24 + seed * 1.7) * vh * 0.035
     }
 
     // Distance from the cursor to the shape → hover
-    const dx = wx - g.position.x
-    const dy = wy - g.position.y
-    const dist = Math.hypot(dx, dy)
-    const r = g.scale.x || radius
+    // Without a mouse (touch, or no movement yet): no attraction toward a cursor
+    const dx = pointer.seen ? wx - g.position.x : 0
+    const dy = pointer.seen ? wy - g.position.y : 0
+    // No mouse: the cursor is considered infinitely far away (neither hover nor bulge)
+    const dist = pointer.seen ? Math.hypot(dx, dy) : Infinity
+    const r = g.scale.x > 0.01 ? g.scale.x : radius
     const near = smoothstep(dist, r * 2.6, r * 0.9) // 0 far away → 1 on the shape
     const inside = dist < r * 1.05
     s.hover = damp(s.hover, inside ? 1 : 0, 6, delta)
@@ -156,11 +158,11 @@ function Blob({ reduced, detail, mode, shift, seed, rectRef, quality, onQuality 
     }
 
     // Click on the shape → "jump"
-    if (pointer.clicks !== s.clicks) {
+    if (pointer.clicks !== s.clicks && pointer.seen) {
       s.clicks = pointer.clicks
       const cx = ((pointer.clickX - rect.left) / rect.width) * 2 - 1
       const cy = -(((pointer.clickY - rect.top) / rect.height) * 2 - 1)
-      const cd = Math.hypot((cx * viewport.width) / 2 - g.position.x, (cy * viewport.height) / 2 - g.position.y)
+      const cd = Math.hypot((cx * vw) / 2 - g.position.x, (cy * vh) / 2 - g.position.y)
       if (cd < r * 1.05 && !reduced) {
         s.pop = 1
         s.spin += Math.PI * (0.6 + Math.random() * 0.6) * (Math.random() < 0.5 ? -1 : 1)
@@ -172,8 +174,14 @@ function Blob({ reduced, detail, mode, shift, seed, rectRef, quality, onQuality 
     const follow = mode === 'hero' ? 0.12 : 0.1
     const pull = near * 0.22
     const maxOffset = r * 0.6
-    const offX = clamp(dx * (follow + pull), -maxOffset, maxOffset)
-    const offY = clamp(dy * (follow + pull), -maxOffset, maxOffset)
+    let offX = clamp(dx * (follow + pull), -maxOffset, maxOffset)
+    let offY = clamp(dy * (follow + pull), -maxOffset, maxOffset)
+    // Home page without a mouse (mobile, or before the first movement): resting position
+    // slightly up-left, the one the home composition was tuned with
+    if (!pointer.seen && mode === 'hero') {
+      offX = -maxOffset
+      offY = maxOffset
+    }
     g.position.x = damp(g.position.x, baseX + offX, 3.5, delta)
     g.position.y = damp(g.position.y, baseY + offY, 3.5, delta)
 
@@ -232,76 +240,5 @@ function Blob({ reduced, detail, mode, shift, seed, rectRef, quality, onQuality 
         />
       </mesh>
     </group>
-  )
-}
-
-export default function Scene({ reduced = false, mode = 'hero', shift = 0, seed = 0 }) {
-  const wrapper = useRef(null)
-  const [visible, setVisible] = useState(true)
-  const [mobile] = useState(() => window.innerWidth < 768)
-  const rectRef = useRef({ left: 0, top: 0, width: 1, height: 1 })
-  // Max resolution, lowered automatically if the device struggles (see useAdaptiveDpr)
-  const maxDpr = mode === 'hero' ? (mobile ? 1.25 : 1.5) : 1.25
-  const [quality, setQuality] = useState(1)
-  usePointerListeners()
-
-  // The canvas position is measured on scroll and resize only,
-  // never inside the render loop (which would force a layout recalculation each frame)
-  useEffect(() => {
-    const el = wrapper.current
-    let raf = 0
-    const measure = () => {
-      raf = 0
-      const r = el.getBoundingClientRect()
-      rectRef.current = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 }
-    }
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(measure)
-    }
-    measure()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    const ro = new ResizeObserver(schedule)
-    ro.observe(el)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      ro.disconnect()
-    }
-  }, [])
-
-  // Pause rendering when the shape is no longer on screen
-  useEffect(() => {
-    // Small margin: rendering resumes just before the shape comes back on screen
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
-      rootMargin: '150px 0px',
-    })
-    observer.observe(wrapper.current)
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <div ref={wrapper} className={mode === 'hero' ? 'hero-scene' : 'orb-scene'} aria-hidden="true">
-      <Canvas
-        frameloop={visible ? 'always' : 'never'}
-        style={{ pointerEvents: 'none' }}
-        camera={{ position: [0, 0, 5], fov: 35 }}
-        // Soft shapes: a moderate resolution is enough and greatly reduces the number of pixels to draw
-        dpr={dprRange(maxDpr, quality)}
-        gl={{ antialias: mode === 'hero', alpha: true, powerPreference: 'high-performance' }}
-      >
-        <Blob
-          reduced={reduced}
-          detail={mobile ? 20 : mode === 'hero' ? 40 : 26}
-          mode={mode}
-          shift={shift}
-          seed={seed}
-          rectRef={rectRef}
-          quality={quality}
-          onQuality={setQuality}
-        />
-      </Canvas>
-    </div>
   )
 }

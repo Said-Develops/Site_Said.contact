@@ -11,6 +11,7 @@ export default class SafeBoundary extends Component {
   }
   componentDidCatch(error) {
     console.error('3D block disabled:', error)
+    this.props.onError?.(error)
   }
   render() {
     return this.state.failed ? (this.props.fallback ?? null) : this.props.children

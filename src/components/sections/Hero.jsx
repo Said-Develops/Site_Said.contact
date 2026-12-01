@@ -6,6 +6,7 @@
 import { useRef } from 'react'
 import { gsap, useGSAP } from '../../lib/gsap'
 import { useReveal } from '../../lib/useReveal'
+import { siteReady } from '../../lib/loading'
 import Magnetic from '../ui/Magnetic'
 import { Blob } from '../ui/Bits'
 
@@ -19,10 +20,13 @@ export default function Hero({ reduced }) {
   useGSAP(
     () => {
       if (reduced) return
-      gsap
-        .timeline({ delay: 0.15 })
+      // Ready in the hidden state, played when the loading screen lifts
+      const intro = gsap
+        .timeline({ paused: true })
         .from('[data-hero-line]', { yPercent: 105, duration: 1.1, stagger: 0.1, ease: 'power4.out' })
         .from('[data-hero-fade]', { y: 20, autoAlpha: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.4)
+      let alive = true
+      siteReady.then(() => alive && intro.play())
 
       gsap.to('[data-hero-content]', {
         yPercent: -12,
@@ -30,6 +34,9 @@ export default function Hero({ reduced }) {
         ease: 'none',
         scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
       })
+      return () => {
+        alive = false
+      }
     },
     { scope: root }
   )

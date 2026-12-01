@@ -1,56 +1,49 @@
 /*
-  ORB — forme 3D pastel réutilisable (même famille que celle de l'accueil).
+  ORB — reusable pastel 3D shape (home page and sections).
 
-  - three.js est chargé en différé : rien n'est téléchargé tant qu'aucune forme n'est affichée
-  - si WebGL est absent ou si le chargement échoue, une forme floue en CSS prend le relais
-  - le rendu se met en pause quand la forme sort de l'écran (voir Scene.jsx)
+  mode="hero" : the home page shape (full frame, placed on the right)
+  mode="fill" : a shape centered in a frame of size `size`
+  shift : shifts the palette (-0.3 more pink, +0.3 more blue)
+  seed  : offsets the animation so two shapes don't move the same way
+  minWidth : not mounted below this screen width (no 3D context created)
 */
-import { Component, lazy, Suspense, useState } from 'react'
-import { hasWebGL, prefersReducedMotion } from '../../lib/env'
+import { useMemo, useState, useSyncExternalStore } from 'react'
+import { prefersReducedMotion } from '../../lib/env'
+import { BLOB_CAMERA } from '../../lib/views'
+import View3D from './View3D'
 
-const Scene = lazy(() => import('./Scene'))
-
-class SceneBoundary extends Component {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch(error) {
-    console.error('Forme 3D désactivée :', error)
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children
-  }
+// Follows a media query (re-renders if the result changes)
+function useMinWidth(min) {
+  const query = `(min-width: ${min}px)`
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(query)
+      mq.addEventListener('change', cb)
+      return () => mq.removeEventListener('change', cb)
+    },
+    () => window.matchMedia(query).matches
+  )
 }
 
-/**
- * mode="hero" : la forme de l'accueil (plein cadre, placée à droite)
- * mode="fill" : une forme centrée dans un cadre de taille `size`
- * shift : décale la palette (-0.3 plus rose, +0.3 plus bleu)
- * seed  : décale l'animation pour que deux formes ne bougent pas pareil
- */
-export default function Orb({ mode = 'fill', size = 400, shift = 0, seed = 0, style, className = '' }) {
-  const [webgl] = useState(hasWebGL)
+export default function Orb({ mode = 'fill', size = 400, shift = 0, seed = 0, style, className = '', minWidth = 0 }) {
   const [reduced] = useState(prefersReducedMotion)
+  const wide = useMinWidth(minWidth)
+  const props = useMemo(() => ({ mode, shift, seed, reduced }), [mode, shift, seed, reduced])
+  if (!wide) return null
 
-  const fallback =
-    mode === 'hero' ? (
-      <div className="hero-fallback" aria-hidden="true" />
-    ) : (
-      <div className="orb-fallback" aria-hidden="true" />
-    )
-
-  const content = webgl ? (
-    <SceneBoundary fallback={fallback}>
-      <Suspense fallback={null}>
-        <Scene reduced={reduced} mode={mode} shift={shift} seed={seed} />
-      </Suspense>
-    </SceneBoundary>
-  ) : (
-    fallback
+  const hero = mode === 'hero'
+  const view = (
+    <View3D
+      kind="blob"
+      camera={BLOB_CAMERA}
+      props={props}
+      primary={hero}
+      maxDpr={hero ? 1.5 : 1.25}
+      className={hero ? 'hero-scene' : 'orb-scene'}
+      fallback={<div className={hero ? 'hero-fallback' : 'orb-fallback'} aria-hidden="true" />}
+    />
   )
-
-  if (mode === 'hero') return content
+  if (hero) return view
 
   return (
     <div
@@ -59,7 +52,7 @@ export default function Orb({ mode = 'fill', size = 400, shift = 0, seed = 0, st
       className={`orb ${className}`}
       style={{ width: size, height: size, ...style }}
     >
-      {content}
+      {view}
     </div>
   )
 }

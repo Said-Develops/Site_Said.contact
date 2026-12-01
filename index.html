@@ -28,8 +28,80 @@
 
     <!-- Theme color pour mobile -->
     <meta name="theme-color" content="#ffffff" />
+
+    <!-- Loading screen: drawn immediately, before the JavaScript (see src/lib/loading.js) -->
+    <style>
+      #preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        color: #0f172a;
+        font-family: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        clip-path: inset(0 0 0 0);
+        transition: clip-path 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+        --progress: 0;
+      }
+      #preloader.is-done { clip-path: inset(0 0 100% 0); }
+      #preloader .pl-orb {
+        position: absolute;
+        width: min(46vmin, 360px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #a5f3fc, #93c5fd 30%, #c4b5fd 60%, #f9a8d4 90%);
+        filter: blur(28px);
+        opacity: calc(0.25 + var(--progress) * 0.5);
+        transform: scale(calc(0.6 + var(--progress) * 0.4));
+        animation: pl-breathe 2.4s ease-in-out infinite;
+      }
+      #preloader .pl-content {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 18px;
+      }
+      #preloader .pl-name { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+      #preloader .pl-pct {
+        font-size: clamp(56px, 12vw, 104px);
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      #preloader .pl-bar {
+        width: min(220px, 60vw);
+        height: 2px;
+        border-radius: 2px;
+        background: rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+      }
+      #preloader .pl-bar span {
+        display: block;
+        height: 100%;
+        background: #3b82f6;
+        transform-origin: left;
+        transform: scaleX(var(--progress));
+      }
+      @keyframes pl-breathe {
+        50% { filter: blur(34px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #preloader { transition: none; }
+        #preloader .pl-orb { animation: none; }
+      }
+    </style>
   </head>
   <body>
+    <div id="preloader" aria-hidden="true">
+      <div class="pl-orb"></div>
+      <div class="pl-content">
+        <span class="pl-name">Said Kraimbah</span>
+        <span class="pl-pct" data-pct>00</span>
+        <div class="pl-bar"><span></span></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

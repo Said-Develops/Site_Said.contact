@@ -125,7 +125,8 @@ export default function Parcours() {
                 size={300}
                 shift={0.05}
                 seed={11}
-                className="hidden lg:block mt-16 -ml-10"
+                minWidth={1024}
+                className="mt-16 -ml-10"
                 style={{ position: 'relative' }}
               />
             </div>
