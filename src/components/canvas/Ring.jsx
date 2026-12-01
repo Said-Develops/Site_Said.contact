@@ -1,29 +1,26 @@
 /*
-  TECHSCENE — 3D showcase of the technologies.
+  RING — 3D showcase of the technologies (content of a "ring" view, see lib/views.js).
 
-  - The icons are extruded from their SVG (SVGLoader + ExtrudeGeometry), beveled,
-    with a glossy varnished material that reflects a studio environment.
-  - They are arranged on a ring seen slightly from above, which turns slowly
-    (and a bit faster when you scroll).
-  - The front icon takes its brand color, grows and comes forward;
-    the ones at the back shrink and fade into the background.
+  - Icons extruded from their SVG (SVGLoader + ExtrudeGeometry), beveled,
+    glossy varnished material that reflects a studio environment (RoomEnvironment).
+  - Elliptical ring seen slightly from above, turning slowly (faster when scrolling).
+  - The front icon takes its brand color, grows and comes forward.
   - Hovering a name in the list (targetRef) turns the ring to bring it to the front.
-  - onActive(index) reports which icon is in front, to display its name.
-  - Rendering pauses when the stage is off screen.
+  - onActive(index) reports the front icon.
+  Nothing is computed while the view is off screen.
 */
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { useAdaptiveQuality, dprRange } from './useAdaptiveDpr'
 
 const { damp, smoothstep } = THREE.MathUtils
 const TAU = Math.PI * 2
-const ICON_SIZE = 1.0 // largeur max d'une icône (unités 3D)
+const ICON_SIZE = 1.0 // max width of an icon (3D units)
 const DEPTH = 0.3
-const RADIUS_X = 4.4 // anneau elliptique : large…
-const RADIUS_Z = 2.4 // …et peu profond
+const RADIUS_X = 4.4 // elliptical ring: wide…
+const RADIUS_Z = 2.4 // …and shallow
 
 function buildGeometry(icon) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${icon.viewBox}">${icon.paths
@@ -49,13 +46,16 @@ function buildGeometry(icon) {
   return geo
 }
 
-// Studio environment (reflections on the varnish), created once the renderer is ready
-function setupStudio({ gl, scene }) {
+// Studio environment (reflections on the varnish), attached to this view's scene
+function attachStudio(gl, scene) {
   const pmrem = new THREE.PMREMGenerator(gl)
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
   scene.environment = env
   pmrem.dispose()
-  return env
+  return () => {
+    scene.environment = null
+    env.dispose()
+  }
 }
 
 // Shortest angular difference between two angles
@@ -63,23 +63,33 @@ function angleDelta(a, b) {
   return ((((b - a) % TAU) + TAU + Math.PI) % TAU) - Math.PI
 }
 
-function Ring({ icons, targetRef, onActive, reduced, quality, onQuality }) {
-  useAdaptiveQuality(quality, onQuality)
+export default function Ring({ view, icons, targetRef, onActive, reduced = false }) {
+  const get = useThree((s) => s.get)
   const group = useRef()
   const meshes = useRef([])
   const materials = useRef([])
   const geometries = useMemo(() => icons.map(buildGeometry), [icons])
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries])
 
+  // Environment created at mount (during the loading screen), not on first display
+  useEffect(() => {
+    const { gl, scene } = get()
+    return attachStudio(gl, scene)
+  }, [get])
+
   const colors = useMemo(
     () => ({ base: new THREE.Color('#1e293b'), brands: icons.map((i) => new THREE.Color(i.brand)) }),
     [icons]
   )
-  const state = useRef({ rot: 0, spin: 0, lastScroll: window.scrollY, active: -1 })
+  const state = useRef({ rot: 0, lastScroll: window.scrollY, active: -1 })
   const step = TAU / icons.length
 
   useFrame((three, delta) => {
     const s = state.current
+    if (!view.visible) {
+      s.lastScroll = window.scrollY
+      return
+    }
     const t = reduced ? 0 : three.clock.elapsedTime
 
     // Rotation: either toward the hovered icon, or slowly on its own + scroll boost
@@ -94,8 +104,7 @@ function Ring({ icons, targetRef, onActive, reduced, quality, onQuality }) {
     s.lastScroll = window.scrollY
 
     // Ring scale relative to the available width (mobile)
-    const aspect = three.viewport.aspect
-    const fit = Math.min(1, aspect / 1.9)
+    const fit = Math.min(1, view.aspect / 1.9)
     group.current.scale.setScalar(fit)
     // On narrow screens the ring shrinks more than the icons, so they stay readable
     const iconBoost = 1 / Math.sqrt(fit)
@@ -133,65 +142,25 @@ function Ring({ icons, targetRef, onActive, reduced, quality, onQuality }) {
   })
 
   return (
-    <group ref={group}>
-      {icons.map((icon, i) => (
-        <mesh key={icon.id} ref={(el) => (meshes.current[i] = el)} geometry={geometries[i]}>
-          <meshPhysicalMaterial
-            ref={(el) => (materials.current[i] = el)}
-            color="#1e293b"
-            roughness={0.22}
-            metalness={0.2}
-            clearcoat={1}
-            clearcoatRoughness={0.1}
-            envMapIntensity={1.2}
-            transparent
-          />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
-export default function TechScene({ icons, targetRef, onActive, reduced = false }) {
-  const wrapper = useRef(null)
-  const envRef = useRef(null)
-  const [visible, setVisible] = useState(true)
-  const [quality, setQuality] = useState(1)
-
-  useEffect(() => {
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
-    io.observe(wrapper.current)
-    return () => {
-      io.disconnect()
-      envRef.current?.dispose()
-    }
-  }, [])
-
-  return (
-    <div ref={wrapper} className="tech-scene" aria-hidden="true">
-      <Canvas
-        frameloop={visible ? 'always' : 'never'}
-        // r3f sets pointer-events: auto on its container; disable it to let the hover through
-        style={{ pointerEvents: 'none' }}
-        camera={{ position: [0, 3.2, 10], fov: 30 }}
-        dpr={dprRange(1.5, quality)}
-        gl={{ antialias: true, alpha: true }}
-        onCreated={(state) => {
-          state.camera.lookAt(0, -0.2, 0)
-          envRef.current = setupStudio(state)
-        }}
-      >
-        <ambientLight intensity={0.35} />
-        <directionalLight position={[-4, 6, 8]} intensity={1.6} />
-        <Ring
-          icons={icons}
-          targetRef={targetRef}
-          onActive={onActive}
-          reduced={reduced}
-          quality={quality}
-          onQuality={setQuality}
-        />
-      </Canvas>
-    </div>
+    <>
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[-4, 6, 8]} intensity={1.6} />
+      <group ref={group}>
+        {icons.map((icon, i) => (
+          <mesh key={icon.id} ref={(el) => (meshes.current[i] = el)} geometry={geometries[i]}>
+            <meshPhysicalMaterial
+              ref={(el) => (materials.current[i] = el)}
+              color="#1e293b"
+              roughness={0.22}
+              metalness={0.2}
+              clearcoat={1}
+              clearcoatRoughness={0.1}
+              envMapIntensity={1.2}
+              transparent
+            />
+          </mesh>
+        ))}
+      </group>
+    </>
   )
 }

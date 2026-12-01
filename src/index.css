@@ -22,7 +22,18 @@
 
 /* ------------------------------------------------------------------ Base */
 
+/* Smooth native scroll for anchors when Lenis is not active (touch) */
+html:not(.lenis) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.lenis) { scroll-behavior: auto; }
+}
+
 html {
+  /* The space for the scrollbar is reserved: locking the scroll (loading,
+     project window) doesn't change the width, so no layout recalculation */
+  scrollbar-gutter: stable;
   background: var(--color-paper);
   color: var(--color-ink);
   color-scheme: light;
@@ -723,10 +734,10 @@ html.is-locked {
 
 /* ------------------------------------------------- Technologies : scène 3D */
 
+/* No stacking context of its own: the shared 3D canvas (z-index 1) is drawn
+   between the halo (::before, z-index 0) and the tech name (z-index 6) */
 .tech-stage {
   position: relative;
-  z-index: 1;
-  isolation: isolate;
 }
 .tech-stage-canvas {
   position: relative;
@@ -741,7 +752,7 @@ html.is-locked {
   width: min(900px, 120vw);
   aspect-ratio: 2.2;
   translate: -50% -50%;
-  z-index: -1;
+  z-index: 0; /* above the body background, below the 3D canvas (z-index 1) */
   border-radius: 50%;
   background:
     radial-gradient(closest-side, color-mix(in srgb, var(--brand) 18%, transparent), transparent),
@@ -765,6 +776,7 @@ html.is-locked {
 }
 .tech-stage-name {
   position: relative;
+  z-index: 6;
   margin: -24px 0 0;
   text-align: center;
   overflow: hidden;

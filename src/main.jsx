@@ -12,3 +12,8 @@ createRoot(document.getElementById('root')).render(
     <App />
   </StrictMode>
 )
+
+// Fluidity counter: add ?debug to the address
+if (new URLSearchParams(location.search).has('debug')) {
+  import('./lib/debugFps').then((m) => m.startFpsMeter())
+}

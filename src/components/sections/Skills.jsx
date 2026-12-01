@@ -3,14 +3,15 @@
   - Bande typographique géante : les mots-clés de l'accroche défilent avec le scroll
     (deux lignes en sens opposés, une en encre, une en contour)
   - Soft skills en très grand ; au survol une vague pastel traverse la ligne
-  - Technologies : anneau d'icônes 3D (canvas/TechScene.jsx) ; la techno au premier plan
+  - Technologies : anneau d'icônes 3D (canvas/Ring.jsx) ; la techno au premier plan
     s'affiche en très grand, survoler un nom dans la liste la fait venir devant
 */
-import { lazy, Suspense, useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { gsap, useGSAP } from '../../lib/gsap'
 import { useReveal } from '../../lib/useReveal'
 import Orb from '../canvas/Orb'
-import SafeBoundary from '../ui/SafeBoundary'
+import View3D from '../canvas/View3D'
+import { RING_CAMERA, subscribeStageFailed, getStageFailed } from '../../lib/views'
 import { hasWebGL, prefersReducedMotion } from '../../lib/env'
 
 import { TechIcon } from '../ui/TechIcons'
@@ -28,8 +29,6 @@ const TECHNOLOGIES = ['csharp', 'dotnet', 'javascript', 'typescript', 'react', '
   (id) => ({ id, ...TECH_ICONS[id] })
 )
 
-const TechScene = lazy(() => import('../canvas/TechScene'))
-
 // Words taken from the site's own copy (home and About), so the technologies aren't repeated
 const BAND = ['Clean code', 'Performance', 'Architecture robuste', 'Domain Driven Design', 'Code maintenable']
 
@@ -38,8 +37,12 @@ export default function Skills() {
   const techTarget = useRef(-1)
   const [active, setActive] = useState(0)
   const activeTech = TECHNOLOGIES[active]
-  const [webgl] = useState(hasWebGL)
+  const [webglAvailable] = useState(hasWebGL)
+  const failed3d = useSyncExternalStore(subscribeStageFailed, getStageFailed)
+  const webgl = webglAvailable && !failed3d
   const [reduced] = useState(prefersReducedMotion)
+  // Stable props: setActive and techTarget never change
+  const [ringProps] = useState(() => ({ icons: TECHNOLOGIES, targetRef: techTarget, onActive: setActive, reduced }))
   useReveal(root)
 
   // Les deux lignes de la bande glissent en sens opposés au fil du scroll
@@ -57,7 +60,7 @@ export default function Skills() {
 
   return (
     <section id="skills" ref={root} className="section">
-      <Orb size={400} shift={0.3} seed={7} className="hidden md:block" style={{ top: 40, right: -90 }} />
+      <Orb size={400} shift={0.3} seed={7} minWidth={768} style={{ top: 40, right: -90 }} />
 
       <div className="section-container !pb-12">
         <h2 data-reveal="lines" className="display max-w-4xl">
@@ -104,13 +107,7 @@ export default function Skills() {
       {/* Scène : anneau d'icônes 3D, nom de la techno au premier plan en très grand */}
       <div className={`tech-stage ${webgl ? '' : 'tech-stage--flat'}`} style={{ '--brand': activeTech.brand }}>
         <div className="tech-stage-canvas">
-        {webgl && (
-          <SafeBoundary>
-            <Suspense fallback={null}>
-              <TechScene icons={TECHNOLOGIES} targetRef={techTarget} onActive={setActive} reduced={reduced} />
-            </Suspense>
-          </SafeBoundary>
-        )}
+          {webgl && <View3D kind="ring" camera={RING_CAMERA} props={ringProps} maxDpr={1.5} className="tech-scene" />}
         </div>
         <p className="tech-stage-name" aria-live="polite">
           <span key={activeTech.id} className="tech-stage-name-inner">

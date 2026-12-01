@@ -29,8 +29,9 @@ export function scrollToTarget(target) {
     lenis.scrollTo(target, { duration: 1.6 })
     return
   }
-  if (target === 0) window.scrollTo(0, 0)
-  else document.querySelector(target)?.scrollIntoView()
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  if (target === 0) window.scrollTo({ top: 0, behavior })
+  else document.querySelector(target)?.scrollIntoView({ behavior })
 }
 
 // Bloque / débloque le scroll (préchargement, menu mobile, fenêtre projet)
