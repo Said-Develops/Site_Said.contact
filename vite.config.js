@@ -7,15 +7,15 @@ export default defineConfig({
   base: '/',
   build: {
     target: 'es2020',
-    // three.js is isolated in a lazy-loaded chunk: its size is accepted
+    // three.js est isolé dans un fichier chargé en différé : sa taille est acceptée
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
-        // Libraries in separate chunks: they stay cached across site updates
+        // Bibliothèques dans des fichiers séparés : elles restent en cache d'une mise à jour à l'autre
         manualChunks(id) {
           if (!id.includes('node_modules')) return
-          // React Three Fiber and its dependencies (react-reconciler…) go with three:
-          // they are only needed for the 3D, which is lazy-loaded
+          // React Three Fiber et ses dépendances (react-reconciler…) vont avec three :
+          // elles ne servent qu'à la 3D, chargée en différé
           if (/\/(three|@react-three|react-reconciler|its-fine|zustand|suspend-react|react-use-measure)\//.test(id)) {
             return 'three'
           }

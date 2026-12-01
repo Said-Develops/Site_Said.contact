@@ -1,7 +1,7 @@
 /*
-  Fluidity counter — displayed only with ?debug in the address.
-  Shows the fps (averaged over 0.5 s), the slowest frame of the last
-  2 seconds, the 3D mode (shared / local) and the number of WebGL canvases.
+  Compteur de fluidité — affiché seulement avec ?debug dans l'adresse.
+  Montre les fps (moyenne sur 0,5 s), l'image la plus lente des 2 dernières
+  secondes, le mode 3D (partagé / local) et le nombre de canvas WebGL.
 */
 import { isSharedStage } from './views'
 

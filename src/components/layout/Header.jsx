@@ -1,45 +1,54 @@
 /*
   HEADER — barre de navigation en verre dépoli, fixe en haut.
-  Une ombre légère apparaît dès qu'on a commencé à scroller.
-  Sur mobile : menu déroulant animé.
+  - ombre légère dès qu'on a commencé à scroller
+  - lien actif selon la section visible, barre de progression de lecture
+  - sur mobile : bouton menu et menu déroulant (MobileMenu)
 */
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap'
 import { scrollToTarget } from '../../lib/scroll'
-import { LINKEDIN_URL, GITHUB_URL, LinkedInIcon, GitHubIcon } from '../ui/Bits'
+import { NAV_LINKS, SITE_NAME } from '../../data/site'
+import SocialLinks from '../ui/SocialLinks'
+import MobileMenu from './MobileMenu'
 
-const NAV = [
-  { href: '#about', label: 'À propos' },
-  { href: '#skills', label: 'Compétences' },
-  { href: '#parcours', label: 'Parcours' },
-  { href: '#projects', label: 'Projets' },
-  { href: '#contact', label: 'Contact' },
-]
+function MenuButton({ open, onToggle }) {
+  const line = 'block w-5 h-px bg-current transition-all duration-300'
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="md:hidden w-11 h-11 -mr-2 flex flex-col items-center justify-center gap-1.5"
+      aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+      aria-expanded={open}
+      aria-controls="mobile-menu"
+    >
+      <span className={`${line} ${open ? 'rotate-45 translate-y-[7px]' : ''}`} />
+      <span className={`${line} ${open ? 'opacity-0' : ''}`} />
+      <span className={`${line} ${open ? '-rotate-45 -translate-y-[7px]' : ''}`} />
+    </button>
+  )
+}
 
 export default function Header() {
   const bar = useRef(null)
-  const menu = useRef(null)
   const progress = useRef(null)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
 
   useGSAP(() => {
-    // Ombre sous la barre dès qu'on a commencé à scroller
     ScrollTrigger.create({
       start: 20,
       end: 'max',
       onToggle: (self) => bar.current.classList.toggle('is-scrolled', self.isActive),
     })
 
-    // Barre de progression de lecture
     gsap.fromTo(
       progress.current,
       { scaleX: 0 },
       { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } }
     )
 
-    // Lien du menu correspondant à la section visible
-    NAV.forEach(({ href }) => {
+    NAV_LINKS.forEach(({ href }) => {
       const section = document.querySelector(href)
       if (!section) return
       ScrollTrigger.create({
@@ -47,23 +56,12 @@ export default function Header() {
         start: 'top 50%',
         end: 'bottom 50%',
         onToggle: (self) => self.isActive && setActive(href),
-        onLeaveBack: () => href === NAV[0].href && setActive(''),
+        onLeaveBack: () => href === NAV_LINKS[0].href && setActive(''),
       })
     })
   })
 
-  useEffect(() => {
-    const el = menu.current
-    const items = el.querySelectorAll('[data-menu-item]')
-    if (open) {
-      gsap.to(el, { height: 'auto', duration: 0.5, ease: 'power3.out' })
-      gsap.fromTo(items, { y: -8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.04, delay: 0.1 })
-    } else {
-      gsap.to(el, { height: 0, duration: 0.4, ease: 'power3.inOut' })
-    }
-  }, [open])
-
-  const goTo = (e, href) => {
+  const navigate = (e, href) => {
     e.preventDefault()
     setOpen(false)
     scrollToTarget(href)
@@ -74,11 +72,11 @@ export default function Header() {
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex items-center justify-between h-16">
           <a href="#top" className="font-semibold tracking-wide hover:opacity-70 transition-opacity py-3 -my-3">
-            Said Kraimbah
+            {SITE_NAME}
           </a>
 
           <nav className="hidden md:flex items-center gap-7" aria-label="Navigation principale">
-            {NAV.map((link) => (
+            {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
@@ -90,53 +88,11 @@ export default function Header() {
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-1">
-            <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="LinkedIn">
-              <LinkedInIcon />
-            </a>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="GitHub">
-              <GitHubIcon />
-            </a>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="md:hidden w-11 h-11 -mr-2 flex flex-col items-center justify-center gap-1.5"
-            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-          >
-            <span className={`block w-5 h-px bg-current transition-all duration-300 ${open ? 'rotate-45 translate-y-[7px]' : ''}`} />
-            <span className={`block w-5 h-px bg-current transition-all duration-300 ${open ? 'opacity-0' : ''}`} />
-            <span className={`block w-5 h-px bg-current transition-all duration-300 ${open ? '-rotate-45 -translate-y-[7px]' : ''}`} />
-          </button>
+          <SocialLinks className="hidden md:flex items-center gap-1" />
+          <MenuButton open={open} onToggle={() => setOpen((v) => !v)} />
         </div>
 
-        <div id="mobile-menu" ref={menu} className="md:hidden overflow-hidden h-0" inert={!open}>
-          <nav className="flex flex-col pt-2 pb-6" aria-label="Navigation mobile">
-            {NAV.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={(e) => goTo(e, link.href)}
-                data-menu-item
-                tabIndex={open ? 0 : -1}
-                className="py-3 text-ink-2 hover:text-ink transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-            <div data-menu-item className="flex gap-2 pt-4 mt-2 border-t border-line">
-              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="LinkedIn" tabIndex={open ? 0 : -1}>
-                <LinkedInIcon className="w-5 h-5" />
-              </a>
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="social-icon" aria-label="GitHub" tabIndex={open ? 0 : -1}>
-                <GitHubIcon className="w-5 h-5" />
-              </a>
-            </div>
-          </nav>
-        </div>
+        <MobileMenu open={open} onNavigate={navigate} />
       </div>
 
       <div

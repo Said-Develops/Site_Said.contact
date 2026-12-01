@@ -1,0 +1,105 @@
+/* -------------------------------------------- Boutons, badges, formulaires */
+
+.btn-primary,
+.btn-secondary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 13px 28px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.3s var(--ease-smooth), box-shadow 0.3s, background-color 0.3s;
+}
+.btn-primary {
+  background: var(--color-ink);
+  color: white;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgb(15 23 42 / 0.2);
+}
+.btn-primary:disabled { opacity: 0.6; }
+.btn-secondary {
+  background: rgb(255 255 255 / 0.6);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+  backdrop-filter: blur(8px);
+}
+.btn-secondary:hover {
+  background: var(--color-paper-2);
+  transform: translateY(-2px);
+}
+/* Reflet qui traverse le bouton au survol */
+.btn-primary::before,
+.btn-secondary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.25), transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.7s var(--ease-smooth);
+}
+.btn-primary:hover::before,
+.btn-secondary:hover::before {
+  transform: translateX(100%);
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background: white;
+  color: var(--color-ink-2);
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.filter-btn:hover {
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+}
+.filter-btn.active {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: white;
+}
+
+.tech-badge {
+  display: inline-block;
+  padding: 7px 14px;
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  color: var(--color-ink-2);
+  margin-bottom: 8px;
+}
+.glass-input {
+  width: 100%;
+  background: rgb(255 255 255 / 0.7);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 16px; /* 16 px : pas de zoom automatique au focus sur iPhone */
+  color: var(--color-ink);
+  transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s;
+}
+.glass-input::placeholder { color: var(--color-mute); }
+.glass-input:focus {
+  outline: none;
+  background: white;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-light);
+}

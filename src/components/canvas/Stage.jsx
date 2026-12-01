@@ -1,13 +1,13 @@
 /*
-  STAGE — single WebGL canvas, fixed behind the page (desktop, smooth scroll active).
+  STAGE — zone de dessin WebGL unique, fixée derrière la page (ordinateur, scroll lissé actif).
 
-  - Each view (lib/views.js) is drawn in the rectangle of its anchor element
-    (scissor + viewport): a single context, shaders compiled once.
-  - Rendering is driven by the GSAP tick, right after Lenis: the positions
-    read are those of the scroll in the same frame, no lag between the shape and the page.
-  - Warm-up: each scene is compiled and sent to the GPU during the loading screen,
-    so no stutter when a shape appears while scrolling.
-  - When no shape is near the screen, nothing is computed anymore.
+  - Chaque vue (lib/views.js) est dessinée dans le rectangle de son ancre
+    (scissor + viewport) : un seul contexte, des shaders compilés une seule fois.
+  - Le rendu suit l'horloge GSAP, juste après Lenis : les positions lues sont
+    celles du scroll de la même image, aucun décalage entre la forme et la page.
+  - Préparation : chaque scène est compilée et envoyée au GPU pendant l'écran de
+    chargement, donc aucun à-coup quand une forme apparaît au scroll.
+  - Quand aucune forme n'est proche de l'écran, plus rien n'est calculé.
 */
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Canvas, createPortal, useFrame, useThree, advance } from '@react-three/fiber'
@@ -38,15 +38,15 @@ function Compositor({ quality, onQuality }) {
   const gl = useThree((s) => s.gl)
   useAdaptiveQuality(quality, onQuality)
 
-  // 1. Before the content: positions measured + warm-up of new scenes
+  // 1. Avant le contenu : positions mesurées + préparation des nouvelles scènes
   useFrame(() => {
     let allWarm = true
     for (const v of getViews()) {
       if (v.anchor && v.near) measureView(v)
       else v.visible = false
       if (v.scene && !v.warmed) {
-        // Compiles the shaders and sends geometries/textures to the GPU
-        // with a 1-pixel render: nothing visible, but the first real display is instant
+        // Compile les shaders et envoie géométries / textures au GPU
+        // avec un rendu d'un pixel : rien de visible, mais le premier vrai affichage est instantané
         gl.compile(v.scene, v.cam)
         gl.setScissorTest(true)
         gl.setViewport(0, 0, 1, 1)
@@ -60,7 +60,7 @@ function Compositor({ quality, onQuality }) {
     if (allWarm && getViews().length) markSceneReady()
   }, -1)
 
-  // 2. After the content: each view drawn in its rectangle
+  // 2. Après le contenu : chaque vue dessinée dans son rectangle
   useFrame((state) => {
     const H = state.size.height
     gl.setScissorTest(false)
@@ -85,7 +85,7 @@ function Compositor({ quality, onQuality }) {
   return null
 }
 
-// Rendering driven by the GSAP tick (Lenis has already updated the scroll in this tick)
+// Rendu piloté par l'horloge GSAP (Lenis a déjà mis à jour le scroll dans ce tick)
 function Driver() {
   const get = useThree((s) => s.get)
   useEffect(() => {
@@ -93,7 +93,7 @@ function Driver() {
     const tick = (time) => {
       const views = getViews()
       const active = views.some((v) => v.near || (v.scene && !v.warmed))
-      // One last frame after the last view leaves the screen, to clear the canvas
+      // Une dernière image après la sortie de la dernière vue, pour effacer le canvas
       if (!active && !drawn) return
       drawn = active
       advance(time, true, get())
@@ -117,17 +117,17 @@ export default function Stage() {
         top: 0,
         left: 0,
         width: '100%',
-        height: '100vh', // desktop only: no address bar that shows / hides
+        height: '100vh', // ordinateur uniquement : pas de barre d'adresse qui apparaît / disparaît
         pointerEvents: 'none',
-        // Above the decorative halos and blurred shapes (z-index 0),
-        // below the page layers (band, tech name, text containers)
+        // Au-dessus des halos et formes floues décoratifs (z-index 0),
+        // sous les couches de la page (bande, nom de la techno, conteneurs de texte)
         zIndex: 1,
       }}
       dpr={dprRange(1.5, quality)}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
-        // In production, no shader error checking: it forces waiting for each
-        // compilation (blocking) instead of letting the driver compile in parallel
+        // En production, pas de vérification d'erreurs des shaders : elle force l'attente
+        // de chaque compilation (bloquant) au lieu de laisser le pilote compiler en parallèle
         gl.debug.checkShaderErrors = import.meta.env.DEV
         gl.autoClear = false
         gl.setClearColor(0x000000, 0)

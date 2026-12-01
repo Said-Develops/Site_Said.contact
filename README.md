@@ -56,8 +56,21 @@ npm run lint
 
 ## Où modifier le contenu
 
-- Projets : `src/data/projects.js`
-- Icônes des technologies : `src/data/techIcons.js`
-- Parcours : `src/components/sections/Parcours.jsx` (tableau `STEPS`)
-- Compétences : `src/components/sections/Skills.jsx`
-- Liens LinkedIn / GitHub : `src/components/ui/Bits.jsx`
+Tout le contenu est dans `src/data/` :
+
+- `site.js` : nom, liens du menu, LinkedIn / GitHub, adresse Formspree
+- `projects.js` : projets
+- `parcours.js` : expériences et formations
+- `skills.js` : soft skills, technologies et mots-clés du bandeau
+- `techIcons.js` : icônes des technologies (tracés SVG)
+
+## Organisation du code
+
+- `src/components/sections/` : une section par fichier, découpée en sous-dossiers
+  (`projects/`, `skills/`, `parcours/`, `contact/`) quand elle a des blocs à part
+- `src/components/ui/` : composants réutilisables (`Modal`, `SectionTitle`, `SocialLinks`,
+  `BlurBlob`, `icons`, `PortraitCard`, `Magnetic`…)
+- `src/components/layout/` : en-tête, menu mobile, pied de page
+- `src/components/canvas/` : la 3D (scène partagée, formes, shaders)
+- `src/lib/` : utilitaires (chargement, vues 3D, `useMediaQuery`…)
+- `src/styles/` : CSS découpé par thème, importé par `src/index.css`

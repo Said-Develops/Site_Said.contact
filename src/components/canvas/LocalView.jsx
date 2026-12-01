@@ -1,10 +1,10 @@
 /*
-  LOCALVIEW — a view drawn in its own canvas, inside the page
-  (touch screens and reduced motion: native scroll moves it with the content).
+  LOCALVIEW — une vue dessinée dans son propre canvas, dans la page
+  (écrans tactiles et mouvements réduits : le scroll natif la déplace avec le contenu).
 
-  - Rendering paused when the view is off screen
-  - Position measured on scroll / resize only (never in the render loop)
-  - Adaptive resolution based on the measured fps
+  - Rendu en pause quand la vue est hors de l'écran
+  - Position mesurée au scroll / redimensionnement seulement (jamais dans la boucle de rendu)
+  - Résolution adaptée aux fps mesurés
 */
 import { useEffect, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
@@ -16,7 +16,7 @@ function Sync({ id, quality, onQuality }) {
   useAdaptiveQuality(quality, onQuality)
   useFrame(() => {
     const view = getView(id)
-    // The primary shape (home page) has rendered its first frame: the 3D is ready
+    // La forme principale (accueil) a rendu sa première image : la 3D est prête
     if (view.primary && !view.warmed) {
       view.warmed = true
       markSceneReady()
@@ -27,7 +27,7 @@ function Sync({ id, quality, onQuality }) {
 
 export default function LocalView({ id, props }) {
   const view = getView(id)
-  // true at mount: the first frame compiles the shaders during the loading screen
+  // true au montage : la première image compile les shaders pendant le chargement
   const [visible, setVisible] = useState(true)
   const [quality, setQuality] = useState(1)
 
@@ -38,7 +38,7 @@ export default function LocalView({ id, props }) {
     const measure = () => {
       raf = 0
       measureView(view)
-      view.visible = true // the canvas only renders while it is on screen
+      view.visible = true // le canvas ne rend que lorsqu'il est à l'écran
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure)
@@ -64,13 +64,13 @@ export default function LocalView({ id, props }) {
   return (
     <Canvas
       frameloop={visible ? 'always' : 'never'}
-      // r3f sets pointer-events: auto on its container: disable it so the page stays clickable
+      // r3f met pointer-events: auto sur son conteneur : on le coupe pour garder la page cliquable
       style={{ pointerEvents: 'none' }}
       camera={{ position: cam.position, fov: cam.fov }}
       dpr={dprRange(view.maxDpr, quality)}
       gl={{ antialias: view.kind === 'ring' || view.primary, alpha: true, powerPreference: 'high-performance' }}
       onCreated={({ camera, gl }) => {
-        // In production, no shader error checking (forced wait on each compilation)
+        // En production, pas de vérification d'erreurs des shaders (attente forcée à chaque compilation)
         gl.debug.checkShaderErrors = import.meta.env.DEV
         camera.lookAt(...cam.target)
       }}

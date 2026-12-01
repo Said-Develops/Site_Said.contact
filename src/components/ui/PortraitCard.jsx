@@ -1,11 +1,11 @@
 /*
-  PORTRAITCARD — the photo presented as a 3D card.
+  PORTRAITCARD — la photo présentée comme une carte 3D.
 
-  Layers (from outside in):
-  - perspective : 3D depth
-  - scroll layer: the card turns slightly as the page scrolls (works on mobile too)
-  - float layer : slow float (CSS)
-  - card        : tilts toward the mouse (GSAP quickTo)
+  Couches (de l'extérieur vers l'intérieur) :
+  - perspective : profondeur 3D
+  - couche scroll : la carte pivote légèrement au fil du scroll (visible aussi sur mobile)
+  - couche flottement : flottement lent (CSS)
+  - carte : s'incline vers la souris (GSAP quickTo)
       · two pastel cards stacked behind, pushed back in Z
       · the photo, with a holographic reflection that follows the cursor
 */
@@ -17,7 +17,7 @@ export default function PortraitCard({ webp, jpg, alt }) {
   const scope = useRef(null)
   const card = useRef(null)
 
-  // Tilt toward the mouse + position of the reflection
+  // Inclinaison vers la souris + position du reflet
   useEffect(() => {
     const el = card.current
     if (!el || isTouch() || prefersReducedMotion()) return
@@ -48,7 +48,7 @@ export default function PortraitCard({ webp, jpg, alt }) {
     }
   }, [])
 
-  // Slight rotation driven by the scroll
+  // Légère rotation pilotée par le scroll
   useGSAP(
     () => {
       const mm = gsap.matchMedia()

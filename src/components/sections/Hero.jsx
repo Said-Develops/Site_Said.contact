@@ -8,19 +8,20 @@ import { gsap, useGSAP } from '../../lib/gsap'
 import { useReveal } from '../../lib/useReveal'
 import { siteReady } from '../../lib/loading'
 import Magnetic from '../ui/Magnetic'
-import { Blob } from '../ui/Bits'
+import BlurBlob from '../ui/BlurBlob'
+import { ArrowDownIcon } from '../ui/icons'
 
 import Orb from '../canvas/Orb'
 
 export default function Hero({ reduced }) {
   const root = useRef(null)
-  // Parallax of the blurred shape (data-parallax)
+  // Parallaxe de la forme floue (data-parallax)
   useReveal(root)
 
   useGSAP(
     () => {
       if (reduced) return
-      // Ready in the hidden state, played when the loading screen lifts
+      // Prête à l'état caché, jouée quand l'écran de chargement se lève
       const intro = gsap
         .timeline({ paused: true })
         .from('[data-hero-line]', { yPercent: 105, duration: 1.1, stagger: 0.1, ease: 'power4.out' })
@@ -43,7 +44,7 @@ export default function Hero({ reduced }) {
 
   return (
     <section id="top" ref={root} className="relative min-h-[100svh] flex items-center overflow-hidden pt-16">
-      <Blob color="purple" size={380} style={{ bottom: -120, left: -140 }} />
+      <BlurBlob color="purple" size={380} style={{ bottom: -120, left: -140 }} />
 
       <Orb mode="hero" />
 
@@ -88,9 +89,7 @@ export default function Hero({ reduced }) {
         className="absolute bottom-10 left-1/2 -translate-x-1/2 hidden md:block scroll-hint text-ink/40 hover:text-ink/70 transition-colors"
         aria-label="Défiler vers la suite"
       >
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-        </svg>
+        <ArrowDownIcon className="w-5 h-5" />
       </a>
     </section>
   )

@@ -1,10 +1,10 @@
 /*
-  VIEW3D — place where a 3D shape is displayed on the page (main chunk).
+  VIEW3D — emplacement d'une forme 3D dans la page (bundle principal).
 
-  Renders an empty element (the anchor) that gives position and size.
-  - shared mode: the view is registered and drawn by the fixed canvas (Stage)
-  - local mode: its own canvas is loaded inside the anchor (LocalView)
-  - without WebGL or if the 3D fails: `fallback` (blurred shape in CSS)
+  Rend un élément vide (l'ancre) qui donne la position et la taille.
+  - mode partagé : la vue est enregistrée et dessinée par la zone fixe (Stage)
+  - mode local : son propre canvas est chargé dans l'ancre (LocalView)
+  - sans WebGL ou si la 3D échoue : `fallback` (forme floue en CSS)
 */
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { hasWebGL } from '../../lib/env'

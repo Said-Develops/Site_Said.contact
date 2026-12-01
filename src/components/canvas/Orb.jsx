@@ -1,33 +1,22 @@
 /*
-  ORB — reusable pastel 3D shape (home page and sections).
+  ORB — forme 3D pastel réutilisable (accueil et sections).
 
-  mode="hero" : the home page shape (full frame, placed on the right)
-  mode="fill" : a shape centered in a frame of size `size`
-  shift : shifts the palette (-0.3 more pink, +0.3 more blue)
-  seed  : offsets the animation so two shapes don't move the same way
-  minWidth : not mounted below this screen width (no 3D context created)
+  mode="hero" : la forme de l'accueil (plein cadre, placée à droite)
+  mode="fill" : une forme centrée dans un cadre de taille `size`
+  shift    : décale la palette (-0.3 plus rose, +0.3 plus bleu)
+  seed     : décale l'animation pour que deux formes ne bougent pas pareil
+  minWidth : pas montée sous cette largeur d'écran (aucun contexte 3D créé),
+             suivie en direct (redimensionnement, rotation d'une tablette)
 */
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useMemo, useState } from 'react'
 import { prefersReducedMotion } from '../../lib/env'
+import { useMediaQuery } from '../../lib/useMediaQuery'
 import { BLOB_CAMERA } from '../../lib/views'
 import View3D from './View3D'
 
-// Follows a media query (re-renders if the result changes)
-function useMinWidth(min) {
-  const query = `(min-width: ${min}px)`
-  return useSyncExternalStore(
-    (cb) => {
-      const mq = window.matchMedia(query)
-      mq.addEventListener('change', cb)
-      return () => mq.removeEventListener('change', cb)
-    },
-    () => window.matchMedia(query).matches
-  )
-}
-
 export default function Orb({ mode = 'fill', size = 400, shift = 0, seed = 0, style, className = '', minWidth = 0 }) {
   const [reduced] = useState(prefersReducedMotion)
-  const wide = useMinWidth(minWidth)
+  const wide = useMediaQuery(`(min-width: ${minWidth}px)`)
   const props = useMemo(() => ({ mode, shift, seed, reduced }), [mode, shift, seed, reduced])
   if (!wide) return null
 
@@ -46,12 +35,7 @@ export default function Orb({ mode = 'fill', size = 400, shift = 0, seed = 0, st
   if (hero) return view
 
   return (
-    <div
-      aria-hidden="true"
-      data-parallax="14"
-      className={`orb ${className}`}
-      style={{ width: size, height: size, ...style }}
-    >
+    <div aria-hidden="true" data-parallax="14" className={`orb ${className}`} style={{ width: size, height: size, ...style }}>
       {view}
     </div>
   )

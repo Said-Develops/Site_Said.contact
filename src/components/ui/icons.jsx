@@ -1,25 +1,45 @@
 /*
-  Petits composants réutilisables : formes pastel, icônes, liens sociaux.
+  Icônes SVG du site (même trait, même taille par défaut).
 */
-export const LINKEDIN_URL = 'https://www.linkedin.com/in/said-kraimbah-/'
-export const GITHUB_URL = 'https://github.com/Said-Develops'
+import { TECH_ICONS } from '../../data/techIcons'
 
-// Forme pastel floue en arrière-plan (comme sur l'ancien site)
-export function Blob({ color = 'blue', size = 300, style, parallax = 20 }) {
+function Stroke({ className = 'w-4 h-4', children }) {
   return (
-    // Le conteneur porte la parallaxe (GSAP), l'enfant porte le flottement (CSS)
-    <div aria-hidden="true" data-parallax={parallax} className="absolute pointer-events-none" style={style}>
-      <div className={`blob blob-${color}`} style={{ position: 'relative', width: size, height: size }} />
-    </div>
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+      {children}
+    </svg>
   )
 }
 
-// Titre de section : il porte seul la hiérarchie, sans libellé au-dessus
-export function SectionHeader({ children, className = '' }) {
+export function ArrowIcon({ className }) {
   return (
-    <h2 data-reveal="lines" className={`section-heading ${className}`}>
-      {children}
-    </h2>
+    <Stroke className={className}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M8 7h9v9" />
+    </Stroke>
+  )
+}
+
+export function ArrowDownIcon({ className }) {
+  return (
+    <Stroke className={className}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+    </Stroke>
+  )
+}
+
+export function DownloadIcon({ className }) {
+  return (
+    <Stroke className={className}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />
+    </Stroke>
+  )
+}
+
+export function CloseIcon({ className }) {
+  return (
+    <Stroke className={className}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+    </Stroke>
   )
 }
 
@@ -39,18 +59,14 @@ export function GitHubIcon({ className = 'w-4 h-4' }) {
   )
 }
 
-export function ArrowUpIcon({ className = 'w-4 h-4' }) {
+// Icône d'une technologie (données dans data/techIcons.js)
+export function TechIcon({ id, className = '' }) {
+  const icon = TECH_ICONS[id]
   return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0-6 6m6-6 6 6" />
-    </svg>
-  )
-}
-
-export function ArrowIcon({ className = 'w-4 h-4' }) {
-  return (
-    <svg className={className} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M7 17 17 7M8 7h9v9" />
+    <svg viewBox={icon.viewBox} className={className} fill="currentColor" aria-hidden="true">
+      {icon.paths.map((d, i) => (
+        <path key={i} d={d} />
+      ))}
     </svg>
   )
 }

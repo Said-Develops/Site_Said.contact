@@ -1,5 +1,5 @@
 /*
-  3D content available for views (lib/views.js), and creation of their camera.
+  Contenus 3D disponibles pour les vues (lib/views.js), et création de leur caméra.
 */
 import * as THREE from 'three'
 import Blob from './Blob'

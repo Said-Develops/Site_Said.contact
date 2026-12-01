@@ -1,12 +1,12 @@
 /*
-  BLOB — interactive pastel 3D shape (content of a "blob" view, see lib/views.js).
+  BLOB — forme 3D pastel interactive (contenu d'une vue « blob », voir lib/views.js).
 
-  Draws in the shared canvas (Stage) or in a local canvas (LocalView):
-  its dimensions come from the `view` object (rect, vw, vh), not from the canvas.
-  - follows the mouse and is attracted when the cursor gets close
-  - on hover: bulges toward the cursor, deforms more, turns faster, "grab" cursor
-  - on click / tap: "jump", wave across the surface, color shift, half-turn
-  Nothing is computed while the view is off screen.
+  Dessinée dans la zone 3D partagée (Stage) ou dans un canvas local (LocalView) :
+  ses dimensions viennent de l'objet `view` (rect, vw, vh), pas du canvas.
+  - suit la souris et est attirée quand le curseur s'approche
+  - au survol : gonfle vers le curseur, se déforme plus, tourne plus vite, curseur « main »
+  - au clic / toucher : saute, une vague parcourt sa surface, couleur décalée, demi-tour
+  Rien n'est calculé tant que la vue est hors de l'écran.
 */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -17,7 +17,7 @@ import { blobVertex, blobFragment, glowVertex, glowFragment } from './shaders'
 
 const { damp, clamp, smoothstep } = THREE.MathUtils
 
-// Shared pointer (pixel coordinates + click counter)
+// Pointeur partagé (coordonnées en pixels + compteur de clics)
 const pointer = { cx: -9999, cy: -9999, seen: false, clicks: 0, clickX: 0, clickY: 0 }
 let listeners = 0
 const onMove = (e) => {
@@ -33,7 +33,7 @@ const onDown = (e) => {
   pointer.clicks++
 }
 
-// "grab" cursor while at least one shape is hovered
+// Curseur « main » tant qu'au moins une forme est survolée
 const hovered = new Set()
 function setHovered(id, on) {
   if (on) hovered.add(id)
@@ -50,7 +50,7 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
   const material = useRef()
   const glowMaterial = useRef()
   const id = useMemo(() => Symbol('orb'), [])
-  // Fixed at mount: no geometry rebuilt if the window is resized
+  // Fixé au montage : pas de géométrie reconstruite si la fenêtre change de taille
   const [mobile] = useState(() => window.innerWidth < 768)
   const detail = mobile ? 20 : mode === 'hero' ? 40 : 26
 
@@ -83,7 +83,7 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
       window.addEventListener('pointermove', onMove, { passive: true })
       window.addEventListener('pointerdown', onDown, { passive: true })
     }
-    // The shape appears once the loading screen lifts
+    // La forme apparaît quand l'écran de chargement se lève
     let tween
     let alive = true
     siteReady.then(() => {
@@ -108,7 +108,7 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
     const vw = view.vw
     const vh = view.vh
 
-    // Pointer → world coordinates (plane z = 0)
+    // Pointeur → coordonnées 3D (plan z = 0)
     const rect = view.rect
     const mx = ((pointer.cx - rect.left) / rect.width) * 2 - 1
     const my = -(((pointer.cy - rect.top) / rect.height) * 2 - 1)
@@ -122,12 +122,12 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
     s.x = damp(s.x, clamp(mx, -1.5, 1.5), 3, delta)
     s.y = damp(s.y, clamp(my, -1.5, 1.5), 3, delta)
 
-    // Base position and size
+    // Position et taille de base
     let baseX, baseY, radius
     if (mode === 'hero') {
-      // Portrait screens (phone, tablet): smaller shape, in the top-right corner, above the title
+      // Écrans en portrait (téléphone, tablette) : forme plus petite, en haut à droite, au-dessus du titre
       const portrait = vw < vh
-      // Landscape: the size also depends on the width so the shape doesn't cover the title on medium screens
+      // Paysage : la taille dépend aussi de la largeur pour ne pas couvrir le titre sur écran moyen
       radius = portrait ? Math.min(vw * 0.24, vh * 0.12) : Math.min(vh * 0.25, vw * 0.15)
       baseX = (portrait ? vw * 0.26 : vw * 0.3) + Math.sin(t * 0.22) * vw * 0.02
       baseY =
@@ -135,21 +135,21 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
         Math.cos(t * 0.17) * vh * 0.03 +
         clamp(window.scrollY / window.innerHeight, 0, 1) * 0.6
     } else {
-      // The anchor is twice as large as the shape (see .orb-scene):
-      // the shape takes up the central half and has room to move and swell without being cut
+      // L'ancre est deux fois plus grande que la forme (voir .orb-scene) :
+      // la forme occupe la moitié centrale et peut bouger et gonfler sans être coupée
       radius = Math.min(vw, vh) * 0.15
       baseX = Math.sin(t * 0.32 + seed) * vw * 0.04
       baseY = Math.cos(t * 0.24 + seed * 1.7) * vh * 0.035
     }
 
-    // Distance from the cursor to the shape → hover
-    // Without a mouse (touch, or no movement yet): no attraction toward a cursor
+    // Distance du curseur à la forme → survol
+    // Sans souris (tactile, ou pas encore bougé) : aucune attraction vers un curseur
     const dx = pointer.seen ? wx - g.position.x : 0
     const dy = pointer.seen ? wy - g.position.y : 0
-    // No mouse: the cursor is considered infinitely far away (neither hover nor bulge)
+    // Sans souris : le curseur est considéré infiniment loin (ni survol ni bosse)
     const dist = pointer.seen ? Math.hypot(dx, dy) : Infinity
     const r = g.scale.x > 0.01 ? g.scale.x : radius
-    const near = smoothstep(dist, r * 2.6, r * 0.9) // 0 far away → 1 on the shape
+    const near = smoothstep(dist, r * 2.6, r * 0.9) // 0 loin → 1 sur la forme
     const inside = dist < r * 1.05
     s.hover = damp(s.hover, inside ? 1 : 0, 6, delta)
     if (inside !== s.isHover) {
@@ -157,7 +157,7 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
       setHovered(id, inside)
     }
 
-    // Click on the shape → "jump"
+    // Clic sur la forme → « saut »
     if (pointer.clicks !== s.clicks && pointer.seen) {
       s.clicks = pointer.clicks
       const cx = ((pointer.clickX - rect.left) / rect.width) * 2 - 1
@@ -170,14 +170,14 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
     }
     s.pop = damp(s.pop, 0, 2.2, delta)
 
-    // Follows the mouse clearly, and is attracted when the cursor gets close
+    // Suit nettement la souris, et est attirée quand le curseur s'approche
     const follow = mode === 'hero' ? 0.12 : 0.1
     const pull = near * 0.22
     const maxOffset = r * 0.6
     let offX = clamp(dx * (follow + pull), -maxOffset, maxOffset)
     let offY = clamp(dy * (follow + pull), -maxOffset, maxOffset)
-    // Home page without a mouse (mobile, or before the first movement): resting position
-    // slightly up-left, the one the home composition was tuned with
+    // Accueil sans souris (mobile, ou avant le premier mouvement) : position de repos
+    // légèrement en haut à gauche, celle avec laquelle la composition a été réglée
     if (!pointer.seen && mode === 'hero') {
       offX = -maxOffset
       offY = maxOffset
@@ -185,12 +185,12 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
     g.position.x = damp(g.position.x, baseX + offX, 3.5, delta)
     g.position.y = damp(g.position.y, baseY + offY, 3.5, delta)
 
-    // Size: swells on hover, "jump" on click (slight squash and stretch)
+    // Taille : gonfle au survol, « saut » au clic (léger écrasement / étirement)
     const k = radius * (0.7 + 0.3 * s.intro) * (1 + s.hover * 0.08)
     const jump = Math.sin(s.pop * Math.PI) * 0.22
     g.scale.set(k * (1 + jump), k * (1 + jump * 0.6), k * (1 + jump))
 
-    // Rotation: turns faster on hover, half-turn on each click
+    // Rotation : plus rapide au survol, demi-tour à chaque clic
     const m = mesh.current
     if (!reduced) m.rotation.y += delta * (0.05 + s.hover * 0.6 + s.speed * 0.4)
     const prevSpin = s.spinCur
@@ -199,7 +199,7 @@ export default function Blob({ view, mode = 'fill', shift = 0, seed = 0, reduced
     m.rotation.x = damp(m.rotation.x, -s.y * 0.45, 3, delta)
     m.rotation.z = damp(m.rotation.z, s.x * 0.3, 3, delta)
 
-    // Direction of the cursor in the shape's local space (for the bulge)
+    // Direction du curseur dans le repère de la forme (pour la bosse)
     tmpDir.set(dx, dy, r * 1.2).normalize()
     tmpQuat.copy(m.quaternion).invert()
     tmpDir.applyQuaternion(tmpQuat)

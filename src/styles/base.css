@@ -1,0 +1,83 @@
+/* ------------------------------------------------------------------ Base */
+
+html {
+  /* Place de la barre de défilement réservée : bloquer le scroll (chargement,
+     fenêtre projet) ne change pas la largeur de la page */
+  scrollbar-gutter: stable;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  color-scheme: light;
+  overflow-x: clip;
+}
+
+/* Défilement doux natif pour les ancres quand Lenis n'est pas actif (tactile) */
+html:not(.lenis) {
+  scroll-behavior: smooth;
+}
+
+html.is-locked {
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-paper);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p,
+dd {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: white;
+}
+
+input,
+textarea {
+  caret-color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* Les fenêtres reçoivent le focus par programme : pas de contour autour */
+[role='dialog']:focus-visible {
+  outline: none;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--color-paper-2); }
+::-webkit-scrollbar-thumb { background: var(--color-mute); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-ink-2); }
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--color-ink);
+  color: white;
+  font-size: 14px;
+}
+.skip-link:focus { top: 1rem; }
+
+/* Masques de SplitText : ne pas rogner les jambages (g, p, q…) */
+.split-line-mask {
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
