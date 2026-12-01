@@ -1,13 +1,13 @@
 /*
-  RING — 3D showcase of the technologies (content of a "ring" view, see lib/views.js).
+  RING — vitrine 3D des technologies (contenu d'une vue « ring », voir lib/views.js).
 
-  - Icons extruded from their SVG (SVGLoader + ExtrudeGeometry), beveled,
-    glossy varnished material that reflects a studio environment (RoomEnvironment).
-  - Elliptical ring seen slightly from above, turning slowly (faster when scrolling).
-  - The front icon takes its brand color, grows and comes forward.
-  - Hovering a name in the list (targetRef) turns the ring to bring it to the front.
-  - onActive(index) reports the front icon.
-  Nothing is computed while the view is off screen.
+  - Icônes extrudées depuis leur SVG (SVGLoader + ExtrudeGeometry), biseautées,
+    matière laquée qui reflète un éclairage de studio (RoomEnvironment).
+  - Anneau elliptique vu légèrement de dessus, qui tourne lentement (plus vite au scroll).
+  - L'icône de devant prend la couleur de sa marque, grossit et avance.
+  - Survoler un nom dans la liste (targetRef) fait tourner l'anneau pour l'amener devant.
+  - onActive(index) signale l'icône de devant.
+  Rien n'est calculé tant que la vue est hors de l'écran.
 */
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -17,10 +17,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 const { damp, smoothstep } = THREE.MathUtils
 const TAU = Math.PI * 2
-const ICON_SIZE = 1.0 // max width of an icon (3D units)
+const ICON_SIZE = 1.0 // largeur max d'une icône (unités 3D)
 const DEPTH = 0.3
-const RADIUS_X = 4.4 // elliptical ring: wide…
-const RADIUS_Z = 2.4 // …and shallow
+const RADIUS_X = 4.4 // anneau elliptique : large…
+const RADIUS_Z = 2.4 // …et peu profond
 
 function buildGeometry(icon) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${icon.viewBox}">${icon.paths
@@ -40,13 +40,13 @@ function buildGeometry(icon) {
     curveSegments: 16,
   })
   geo.center()
-  // SVG has Y pointing down: flip Y (and Z, to keep the faces facing the right way)
+  // En SVG l'axe Y pointe vers le bas : on inverse Y (et Z, pour garder les faces dans le bon sens)
   geo.scale(s, -s, -s)
   geo.computeVertexNormals()
   return geo
 }
 
-// Studio environment (reflections on the varnish), attached to this view's scene
+// Éclairage de studio (reflets sur la laque), attaché à la scène de cette vue
 function attachStudio(gl, scene) {
   const pmrem = new THREE.PMREMGenerator(gl)
   const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
@@ -58,7 +58,7 @@ function attachStudio(gl, scene) {
   }
 }
 
-// Shortest angular difference between two angles
+// Plus petit écart angulaire entre deux angles
 function angleDelta(a, b) {
   return ((((b - a) % TAU) + TAU + Math.PI) % TAU) - Math.PI
 }
@@ -71,7 +71,7 @@ export default function Ring({ view, icons, targetRef, onActive, reduced = false
   const geometries = useMemo(() => icons.map(buildGeometry), [icons])
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries])
 
-  // Environment created at mount (during the loading screen), not on first display
+  // Éclairage créé au montage (pendant le chargement), pas au premier affichage
   useEffect(() => {
     const { gl, scene } = get()
     return attachStudio(gl, scene)
@@ -92,7 +92,7 @@ export default function Ring({ view, icons, targetRef, onActive, reduced = false
     }
     const t = reduced ? 0 : three.clock.elapsedTime
 
-    // Rotation: either toward the hovered icon, or slowly on its own + scroll boost
+    // Rotation : vers l'icône survolée, ou lente toute seule + accélération au scroll
     const target = targetRef.current
     if (target >= 0) {
       const wanted = -target * step
@@ -103,10 +103,10 @@ export default function Ring({ view, icons, targetRef, onActive, reduced = false
     }
     s.lastScroll = window.scrollY
 
-    // Ring scale relative to the available width (mobile)
+    // Échelle de l'anneau selon la largeur disponible (mobile)
     const fit = Math.min(1, view.aspect / 1.9)
     group.current.scale.setScalar(fit)
-    // On narrow screens the ring shrinks more than the icons, so they stay readable
+    // Sur écran étroit, l'anneau rétrécit plus que les icônes pour qu'elles restent lisibles
     const iconBoost = 1 / Math.sqrt(fit)
 
     let best = 0
@@ -115,12 +115,12 @@ export default function Ring({ view, icons, targetRef, onActive, reduced = false
       const m = meshes.current[i]
       if (!m) return
       const a = i * step + s.rot
-      const front = Math.cos(a) // 1 = in front, -1 = at the back
-      const k = smoothstep(front, 0.93, 1) // 1 only for the front icon (its neighbors stay neutral)
+      const front = Math.cos(a) // 1 = devant, -1 = derrière
+      const k = smoothstep(front, 0.93, 1) // 1 seulement pour l'icône de devant (ses voisines restent neutres)
 
       m.position.set(Math.sin(a) * RADIUS_X, Math.sin(t * 1.2 + i) * 0.06 + k * 0.2, Math.cos(a) * RADIUS_Z)
       m.scale.setScalar((0.62 + (front + 1) * 0.1 + k * 0.75) * iconBoost)
-      // Each icon faces the camera, with a small wobble; the front one sways a bit
+      // Chaque icône fait face à la caméra avec un léger balancement ; celle de devant ondule un peu
       m.rotation.y = damp(m.rotation.y, -a * 0.15 + Math.sin(t * 0.8 + i) * 0.12 + k * Math.sin(t * 1.4) * 0.25, 6, delta)
       m.rotation.x = -0.18
 

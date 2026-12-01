@@ -1,9 +1,9 @@
 /*
-  APP — orchestrator.
-  - Loading screen (lib/loading.js): waits for fonts and the 3D to be ready
-  - Smooth scroll (Lenis + GSAP) on desktop only: on touch, native scroll
-    is the smoothest; disabled if the user prefers reduced motion
-  - Shared 3D canvas (Stage) on desktop, loaded lazily
+  APP — chef d'orchestre.
+  - Écran de chargement (lib/loading.js) : attend les polices et la 3D
+  - Scroll lissé (Lenis + GSAP) sur ordinateur seulement : sur tactile, le scroll
+    natif est le plus fluide ; désactivé si l'utilisateur préfère réduire les animations
+  - Zone 3D partagée (Stage) sur ordinateur, chargée en différé
 */
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { initSmoothScroll, lockScroll } from './lib/scroll'
@@ -23,7 +23,7 @@ import Contact from './components/sections/Contact'
 
 const Stage = lazy(() => import('./components/canvas/Stage'))
 
-// Fails the shared canvas: the views fall back to their CSS shapes
+// Échec de la zone 3D partagée : les vues reprennent leurs formes CSS
 function StageFailed() {
   useEffect(() => markStageFailed(), [])
   return null
@@ -37,15 +37,15 @@ export default function App() {
     if (!reduced && !isTouch()) initSmoothScroll()
     lockScroll(true)
 
-    // Loading: fonts + 3D (or nothing to wait for without WebGL)
+    // Chargement : polices + 3D (rien à attendre sans WebGL)
     const fonts = document.fonts ? document.fonts.ready : Promise.resolve()
     const scene = hasWebGL() ? sceneReady : Promise.resolve()
     startLoading([
       [fonts, 30],
       [scene, 50],
     ])
-    // ScrollTrigger refreshes itself on load and on resize: no manual refresh
-    // (each refresh recomputes every trigger, expensive on mobile)
+    // ScrollTrigger se recalcule seul au chargement et au redimensionnement : pas de
+    // recalcul manuel (chacun recalcule tous les déclencheurs, coûteux sur mobile)
     siteReady.then(() => lockScroll(false))
   }, [reduced])
 

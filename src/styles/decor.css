@@ -1,0 +1,78 @@
+/* ------------------------------------------------ Formes floues et zones 3D */
+
+/* Forme pastel floue en CSS (BlurBlob) */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+  animation: blob-float 14s ease-in-out infinite;
+  /* calque GPU dédié : le flou est calculé une fois, puis seulement déplacé */
+  will-change: transform;
+}
+.blob-blue { background: linear-gradient(135deg, #3b82f6, #8b5cf6); }
+.blob-purple { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+.blob-cyan { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+@keyframes blob-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -25px) scale(1.06); }
+  66% { transform: translate(-20px, 20px) scale(0.96); }
+}
+@media (max-width: 768px) {
+  .blob { opacity: 0.3; filter: blur(50px); }
+}
+
+/* Ancres des formes 3D (View3D) : elles donnent la position et la taille */
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.orb {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.orb-scene {
+  position: absolute;
+  /* Zone de dessin deux fois plus grande que la forme, centrée :
+     la forme peut bouger et gonfler sans jamais être coupée */
+  inset: -50%;
+}
+
+/* Remplacements en CSS quand la 3D n'est pas disponible */
+.orb-fallback,
+.hero-fallback {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c4b5fd, #93c5fd 45%, #f9a8d4 80%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.orb-fallback {
+  inset: 12%;
+  filter: blur(40px);
+}
+.hero-fallback {
+  right: -5%;
+  top: 15%;
+  width: 45vmax;
+  height: 45vmax;
+  filter: blur(60px);
+}
+
+/* Survol d'une forme 3D : curseur « main », et pas de sélection de texte
+   quand on clique plusieurs fois dessus */
+html.orb-hot,
+html.orb-hot body {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.orb-hot:active,
+html.orb-hot body:active {
+  cursor: grabbing;
+}

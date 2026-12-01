@@ -1,17 +1,17 @@
 /*
-  Adaptive render resolution.
+  Résolution de rendu adaptative.
 
-  The quality (0.5 → 1) is held by the parent component, in React state,
-  and turned into a dpr *range* passed to <Canvas>:
-    dpr = [min(1, max × quality), max × quality]
-  - r3f clamps the range to window.devicePixelRatio: on a 1x screen we never
-    draw more pixels than the screen shows
-  - the range is re-evaluated on zoom or when changing screens
-  - since the value comes from props, a re-render cannot overwrite it
+  La qualité (0,5 → 1) est gardée par le composant parent, dans un état React,
+  et transformée en *plage* de dpr passée au <Canvas> :
+    dpr = [min(1, max × qualité), max × qualité]
+  - r3f borne la plage à window.devicePixelRatio : sur un écran 1x, on ne dessine
+    jamais plus de pixels que l'écran n'en affiche
+  - la plage est réévaluée au zoom ou au changement d'écran
+  - la valeur venant des props, un nouveau rendu ne peut pas l'écraser
 
-  useAdaptiveQuality (inside the Canvas) measures the fps over ~1 s windows:
-  - below ~45 fps: lowers the quality
-  - above ~58 fps: raises it back gradually
+  useAdaptiveQuality (dans le Canvas) mesure les fps sur des fenêtres d'environ 1 s :
+  - sous ~45 fps : baisse la qualité
+  - au-dessus de ~58 fps : la remonte progressivement
 */
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
@@ -28,7 +28,7 @@ export function useAdaptiveQuality(quality, onQuality) {
 
   useFrame((_, delta) => {
     const s = state.current
-    // Ignore abnormal frames (tab in the background, breakpoint…)
+    // Ignore les images anormales (onglet en arrière-plan, point d'arrêt…)
     if (delta > 0.25) return
     s.frames++
     s.time += delta
@@ -45,7 +45,7 @@ export function useAdaptiveQuality(quality, onQuality) {
     else if (fps > 58) next = Math.min(1, quality + 0.05)
     if (Math.abs(next - quality) > 0.001) {
       onQuality(next)
-      s.cooldown = 1.5 // leave time for the change to take effect before re-evaluating
+      s.cooldown = 1.5 // laisse le changement agir avant de réévaluer
     }
   })
 }

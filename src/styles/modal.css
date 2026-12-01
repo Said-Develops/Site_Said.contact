@@ -1,0 +1,116 @@
+/* ------------------------------------------------------------------ Fenêtre */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgb(15 23 42 / 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* La couche plein écran est la zone qui défile : le doigt fait défiler la fenêtre,
+   jamais la page derrière (overscroll-behavior coupe la propagation du défilement) */
+.modal-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cales vides en haut et en bas (et non un padding : un padding décalerait
+   l'en-tête collant, qui s'arrêterait sous le haut de l'écran).
+   - en haut : un peu de fond visible au-dessus du panneau mobile
+   - en bas : 1 px de plus que l'écran, la couche reste toujours défilable,
+     donc iOS ne transmet jamais le geste à la page derrière */
+.modal-scroller::before,
+.modal-scroller::after {
+  content: '';
+  flex-shrink: 0;
+}
+.modal-scroller::before { height: 12vh; }
+.modal-scroller::after { height: 1px; }
+
+.modal-panel {
+  position: relative;
+  width: 100%;
+  margin-top: auto; /* collé en bas quand le contenu est court */
+  background: white;
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 60px -20px rgb(15 23 42 / 0.35);
+  outline: none;
+}
+
+/* En-tête collé en haut pendant le défilement : le bouton fermer reste accessible */
+.modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 20px 16px;
+  background: white; /* opaque : le texte qui défile dessous ne transparaît pas */
+  border-bottom: 1px solid var(--color-line);
+  border-radius: inherit;
+}
+/* Poignée visuelle du panneau mobile */
+.modal-header::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  translate: -50% 0;
+  border-radius: 4px;
+  background: rgb(15 23 42 / 0.15);
+}
+
+.modal-body {
+  padding: 24px 20px calc(32px + env(safe-area-inset-bottom));
+}
+
+.modal-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px 0 0;
+  border-radius: 12px;
+  color: var(--color-mute);
+  transition: color 0.3s, background-color 0.3s, transform 0.3s var(--ease-smooth);
+}
+.modal-close:hover {
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  transform: rotate(90deg);
+}
+
+/* Grand écran : fenêtre centrée */
+@media (min-width: 768px) {
+  .modal-scroller {
+    align-items: center;
+    padding-inline: 24px;
+  }
+  .modal-scroller::before,
+  .modal-scroller::after { height: 6vh; }
+  .modal-panel {
+    max-width: 48rem;
+    margin: auto;
+    border-radius: 24px;
+    box-shadow: 0 30px 80px -20px rgb(15 23 42 / 0.4);
+  }
+  .modal-header {
+    padding: 28px 32px 20px;
+  }
+  .modal-header::before { display: none; }
+  .modal-body {
+    padding: 32px;
+  }
+}

@@ -1,16 +1,16 @@
 /*
-  3D view registry — main chunk, no dependency on three.js.
+  Registre des vues 3D — bundle principal, sans dépendance à three.js.
 
-  Each 3D shape on the page is a "view": an HTML element (anchor) that gives
-  its position and size, plus the content to draw there (kind + props).
+  Chaque forme 3D de la page est une « vue » : un élément HTML (ancre) qui donne
+  sa position et sa taille, plus le contenu à y dessiner (kind + props).
 
-  Two display modes:
-  - shared  (desktop, smooth scroll active): a single fixed canvas behind the page
-    draws every view at its anchor's position (Stage.jsx). One WebGL context,
-    shaders compiled once, rendering synced with the scroll (same GSAP tick).
-  - local   (touch, reduced motion): each view keeps its own canvas inside the page
-    (LocalView.jsx). Native scroll moves the canvas with the content:
-    no visual lag, which a fixed canvas couldn't guarantee.
+  Deux modes d'affichage :
+  - partagé (ordinateur, scroll lissé actif) : une seule zone de dessin fixe derrière
+    la page dessine chaque vue à la position de son ancre (Stage.jsx). Un seul contexte
+    WebGL, shaders compilés une fois, rendu synchronisé avec le scroll (même tick GSAP).
+  - local   (tactile, mouvements réduits) : chaque vue garde son canvas dans la page
+    (LocalView.jsx). Le scroll natif déplace le canvas avec le contenu : aucun décalage
+    visuel, ce qu'une zone fixe ne pourrait pas garantir.
 */
 import { hasWebGL, isTouch, prefersReducedMotion } from './env'
 
@@ -20,7 +20,7 @@ export function isSharedStage() {
   return shared
 }
 
-/* --------------------------------------------------------------- Cameras */
+/* --------------------------------------------------------------- Caméras */
 
 function cam(fov, position, target) {
   const d = Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2])
@@ -29,7 +29,7 @@ function cam(fov, position, target) {
 export const BLOB_CAMERA = cam(35, [0, 0, 5], [0, 0, 0])
 export const RING_CAMERA = cam(30, [0, 3.2, 10], [0, -0.2, 0])
 
-/* --------------------------------------------------------------- Registry */
+/* -------------------------------------------------------------- Registre */
 
 let nextId = 1
 const views = new Map()
@@ -47,7 +47,7 @@ export function subscribeViews(listener) {
 export const getViews = () => snapshot
 
 const allViews = new Map()
-// Access by id: components receive the id and work on the shared object
+// Accès par id : les composants reçoivent l'id et travaillent sur l'objet partagé
 export const getView = (id) => allViews.get(id)
 
 export function createView({ kind, camera, primary = false, maxDpr = 1.5 }) {
@@ -59,8 +59,8 @@ export function createView({ kind, camera, primary = false, maxDpr = 1.5 }) {
     maxDpr,
     props: {},
     anchor: null,
-    near: false, // close to the viewport (IntersectionObserver)
-    visible: false, // actually on screen (measured each frame)
+    near: false, // proche de l'écran (IntersectionObserver)
+    visible: false, // réellement à l'écran (mesuré à chaque image)
     warmed: false,
     rect: { left: 0, top: 0, width: 1, height: 1 },
     aspect: 1,
@@ -70,13 +70,13 @@ export function createView({ kind, camera, primary = false, maxDpr = 1.5 }) {
   allViews.set(view.id, view)
   return view
 }
-// Keeps the view accessible while its component is mounted (forgotten on unmount)
+// Garde la vue accessible tant que son composant est monté (oubliée au démontage)
 export function trackView(view) {
   allViews.set(view.id, view)
   return () => allViews.delete(view.id)
 }
 
-// Shared observer: marks the views that are close to the screen
+// Observateur partagé : marque les vues proches de l'écran
 let io = null
 function observer() {
   if (!io) {
@@ -109,7 +109,7 @@ export function updateViewProps(view, props) {
   if (views.has(view.id)) emit()
 }
 
-// Position / size of a view, and dimensions of the visible plane (z = 0) for its camera
+// Position / taille d'une vue, et dimensions du plan visible (z = 0) pour sa caméra
 export function measureView(v) {
   const r = v.anchor.getBoundingClientRect()
   v.rect = { left: r.left, top: r.top, width: r.width || 1, height: r.height || 1 }
@@ -119,19 +119,19 @@ export function measureView(v) {
   v.visible = r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
 }
 
-/* ------------------------------------------------- 3D failure (context not created…) */
+/* ---------------------------------------- Échec de la 3D (contexte non créé…) */
 
 let stageFailed = false
 const failListeners = new Set()
 export function markStageFailed() {
   stageFailed = true
-  markSceneReady() // don't keep the loading screen waiting for a 3D that won't come
+  markSceneReady() // l'écran de chargement n'attend pas une 3D qui ne viendra pas
   failListeners.forEach((l) => l())
 }
 export const subscribeStageFailed = (l) => (failListeners.add(l), () => failListeners.delete(l))
 export const getStageFailed = () => stageFailed
 
-/* ------------------------------------------------------- 3D ready */
+/* ----------------------------------------------------------- 3D prête */
 
 let resolveScene
 export const sceneReady = new Promise((r) => (resolveScene = r))

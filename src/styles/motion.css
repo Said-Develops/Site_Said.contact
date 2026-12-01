@@ -1,0 +1,22 @@
+/* ----------------------------------------------------- Mouvements réduits
+   Chargé en dernier pour l'emporter sur les règles de base.
+   Seules les animations décoratives en boucle sont coupées : les retours d'état
+   (survol, focus) restent, sans déplacement. */
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.lenis) { scroll-behavior: auto; }
+
+  .blob,
+  .scroll-hint svg,
+  .pcard-float,
+  .tech-stage-name-inner {
+    animation: none;
+  }
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  .social-icon:hover,
+  .tech-pill:hover {
+    transform: none;
+    translate: none;
+  }
+}

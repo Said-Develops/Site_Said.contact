@@ -8,8 +8,8 @@ export const prefersReducedMotion = () => mq('(prefers-reduced-motion: reduce)')
 export const isTouch = () => mq('(hover: none), (pointer: coarse)')
 export const isSmallScreen = () => mq('(max-width: 767px)')
 
-// Lightweight test (no throwaway context: creating one costs > 100 ms on mobile).
-// If the real context then fails to be created, the 3D falls back to its CSS shapes (SafeBoundary).
+// Test léger (pas de contexte jetable : en créer un coûte plus de 100 ms sur mobile).
+// Si le vrai contexte échoue ensuite, la 3D reprend ses formes CSS (SafeBoundary).
 export function hasWebGL() {
   return typeof window !== 'undefined' && !!(window.WebGL2RenderingContext || window.WebGLRenderingContext)
 }

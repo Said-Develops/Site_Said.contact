@@ -1,5 +1,5 @@
 /*
-  Shaders GLSL de la scène d'accueil.
+  Shaders GLSL des formes 3D.
   - Blob : sphère douce déformée par du bruit simplex, dégradé pastel
     (bleu → violet → rose, les couleurs de l'ancien site) avec un bord nacré
   - Glow : halo pastel flou derrière le blob
@@ -63,9 +63,9 @@ uniform float uTime;
 uniform float uDistort;
 uniform float uFrequency;
 uniform vec2 uMouse;
-uniform vec3 uPokeDir;  // direction of the cursor, in the shape's local space
-uniform float uPoke;    // strength of the bulge toward the cursor
-uniform float uRipple;  // ripple after a click
+uniform vec3 uPokeDir;  // direction du curseur, dans le repère de la forme
+uniform float uPoke;    // force de la bosse vers le curseur
+uniform float uRipple;  // vague après un clic
 
 varying vec3 vNormal;
 varying vec3 vView;
@@ -79,10 +79,10 @@ float displacement(vec3 p){
   float n = snoise(q + vec3(t, t * 0.8, -t * 1.1));
   n += 0.35 * snoise(q * 2.3 - vec3(t * 1.6));
   float d = n * uDistort;
-  // The shape bulges toward the cursor
+  // La forme fait une bosse vers le curseur
   float facing = max(dot(normalize(p), uPokeDir), 0.0);
   d += uPoke * pow(facing, 3.0);
-  // Click: a wave that runs across the surface
+  // Clic : une vague parcourt la surface
   d += uRipple * sin(facing * 14.0 - uTime * 9.0) * 0.08;
   return d;
 }
@@ -102,7 +102,7 @@ void main(){
 
   // On recalcule la normale à partir de deux points voisins déplacés
   float eps = 0.01;
-  // The current point's deformation is computed once and reused
+  // La déformation du point courant est calculée une fois et réutilisée
   float d0 = displacement(position);
   vec3 p0 = position + n * d0;
   vec3 p1 = displace(position + t * eps);
