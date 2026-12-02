@@ -76,3 +76,18 @@ html.orb-hot:active,
 html.orb-hot body:active {
   cursor: grabbing;
 }
+
+/* Rendu logiciel ou sans 3D (classe lite-gfx) : le processeur dessine toute la page.
+   On fige les formes floues et on retire les flous d'arrière-plan, les effets les plus
+   coûteux à recalculer à chaque image */
+html.lite-gfx .blob {
+  animation: none;
+  will-change: auto;
+}
+html.lite-gfx .glass-nav,
+html.lite-gfx .btn-secondary,
+html.lite-gfx .modal-overlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.lite-gfx .glass-nav { background: rgb(255 255 255 / 0.95); }

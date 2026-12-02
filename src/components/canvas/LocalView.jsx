@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { getView, measureView, markSceneReady } from '../../lib/views'
+import { GL_OPTIONS } from '../../lib/env'
 import { useAdaptiveQuality, dprRange } from './useAdaptiveDpr'
 import { CONTENT } from './content'
 
@@ -68,7 +69,7 @@ export default function LocalView({ id, props }) {
       style={{ pointerEvents: 'none' }}
       camera={{ position: cam.position, fov: cam.fov }}
       dpr={dprRange(view.maxDpr, quality)}
-      gl={{ antialias: view.kind === 'ring' || view.primary, alpha: true, powerPreference: 'high-performance' }}
+      gl={{ ...GL_OPTIONS, antialias: view.kind === 'ring' || view.primary }}
       onCreated={({ camera, gl }) => {
         // En production, pas de vérification d'erreurs des shaders (attente forcée à chaque compilation)
         gl.debug.checkShaderErrors = import.meta.env.DEV

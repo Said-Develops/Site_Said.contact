@@ -14,6 +14,7 @@ import { Canvas, createPortal, useFrame, useThree, advance } from '@react-three/
 import * as THREE from 'three'
 import { gsap } from '../../lib/gsap'
 import { getViews, getView, subscribeViews, measureView, markSceneReady } from '../../lib/views'
+import { GL_OPTIONS, isSoftwareRendering } from '../../lib/env'
 import { useAdaptiveQuality, dprRange } from './useAdaptiveDpr'
 import { CONTENT, makeCamera } from './content'
 
@@ -107,6 +108,7 @@ function Driver() {
 export default function Stage() {
   const views = useSyncExternalStore(subscribeViews, getViews)
   const [quality, setQuality] = useState(1)
+  const soft = isSoftwareRendering()
 
   return (
     <Canvas
@@ -123,8 +125,10 @@ export default function Stage() {
         // sous les couches de la page (bande, nom de la techno, conteneurs de texte)
         zIndex: 1,
       }}
-      dpr={dprRange(1.5, quality)}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      // Rendu logiciel : résolution réduite, sans anticrénelage (les formes pastel
+      // restent belles, et le processeur dessine près de 2 fois moins de pixels)
+      dpr={soft ? 0.75 : dprRange(1.5, quality)}
+      gl={{ ...GL_OPTIONS, antialias: !soft }}
       onCreated={({ gl }) => {
         // En production, pas de vérification d'erreurs des shaders : elle force l'attente
         // de chaque compilation (bloquant) au lieu de laisser le pilote compiler en parallèle
