@@ -76,3 +76,18 @@ html.orb-hot:active,
 html.orb-hot body:active {
   cursor: grabbing;
 }
+
+/* Sans 3D (souvent : navigateur sans accélération graphique, tout est dessiné par le
+   processeur) : on fige les formes floues et on retire les flous d'arrière-plan,
+   les effets les plus coûteux à recalculer à chaque image */
+html.no-3d .blob {
+  animation: none;
+  will-change: auto;
+}
+html.no-3d .glass-nav,
+html.no-3d .btn-secondary,
+html.no-3d .modal-overlay {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html.no-3d .glass-nav { background: rgb(255 255 255 / 0.95); }

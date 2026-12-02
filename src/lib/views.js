@@ -125,6 +125,8 @@ let stageFailed = false
 const failListeners = new Set()
 export function markStageFailed() {
   stageFailed = true
+  // Sans 3D (souvent : pas d'accélération graphique), la page allège aussi ses flous
+  document.documentElement.classList.add('no-3d')
   markSceneReady() // l'écran de chargement n'attend pas une 3D qui ne viendra pas
   failListeners.forEach((l) => l())
 }

@@ -14,6 +14,7 @@ import { Canvas, createPortal, useFrame, useThree, advance } from '@react-three/
 import * as THREE from 'three'
 import { gsap } from '../../lib/gsap'
 import { getViews, getView, subscribeViews, measureView, markSceneReady } from '../../lib/views'
+import { GL_OPTIONS } from '../../lib/env'
 import { useAdaptiveQuality, dprRange } from './useAdaptiveDpr'
 import { CONTENT, makeCamera } from './content'
 
@@ -124,7 +125,7 @@ export default function Stage() {
         zIndex: 1,
       }}
       dpr={dprRange(1.5, quality)}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      gl={{ ...GL_OPTIONS, antialias: true }}
       onCreated={({ gl }) => {
         // En production, pas de vérification d'erreurs des shaders : elle force l'attente
         // de chaque compilation (bloquant) au lieu de laisser le pilote compiler en parallèle
