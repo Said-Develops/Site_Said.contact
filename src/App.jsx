@@ -7,7 +7,7 @@
 */
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { initSmoothScroll, lockScroll } from './lib/scroll'
-import { isTouch, prefersReducedMotion, hasWebGL } from './lib/env'
+import { isTouch, prefersReducedMotion, hasWebGL, isSoftwareRendering } from './lib/env'
 import { isSharedStage, sceneReady, markStageFailed } from './lib/views'
 import { startLoading, siteReady } from './lib/loading'
 import SafeBoundary from './components/ui/SafeBoundary'
@@ -35,6 +35,8 @@ export default function App() {
 
   useEffect(() => {
     if (!reduced && !isTouch()) initSmoothScroll()
+    // Rendu logiciel (carte graphique non utilisée) : effets CSS allégés
+    if (hasWebGL() && isSoftwareRendering()) document.documentElement.classList.add('lite-gfx')
     lockScroll(true)
 
     // Chargement : polices + 3D (rien à attendre sans WebGL)
